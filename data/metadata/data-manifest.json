@@ -8,8 +8,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "barcode-reader-docs-js",
-      "commit": "d34116f3c7bdad9d3ab0ab8a19c2365076da4929",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-js/zip/d34116f3c7bdad9d3ab0ab8a19c2365076da4929"
+      "commit": "171c70f747e63a3b398be14ceb72ab53e3da8c84",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-js/zip/171c70f747e63a3b398be14ceb72ab53e3da8c84"
     },
     {
       "name": "data/documentation/barcode-reader-docs-mobile",
@@ -18,8 +18,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "barcode-reader-docs-mobile",
-      "commit": "820aa7dc3f892e03f1bf4444c68787fd4ccb0ce2",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-mobile/zip/820aa7dc3f892e03f1bf4444c68787fd4ccb0ce2"
+      "commit": "7bbc173bc73afe6474c3eb9b15cf33f9b66f9e05",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-mobile/zip/7bbc173bc73afe6474c3eb9b15cf33f9b66f9e05"
     },
     {
       "name": "data/documentation/barcode-reader-docs-server",
@@ -28,8 +28,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "barcode-reader-docs-server",
-      "commit": "a965c97f0230dfe3282d63377fda105be7dbc239",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-server/zip/a965c97f0230dfe3282d63377fda105be7dbc239"
+      "commit": "31ddf6c43396bfaad4ded41f4ace00260b00dfd6",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-server/zip/31ddf6c43396bfaad4ded41f4ace00260b00dfd6"
     },
     {
       "name": "data/documentation/batch-barcode-scanner-docs",
@@ -48,8 +48,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "capture-vision-docs",
-      "commit": "cd873407810d966419d37c3e846fbdc94f024444",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs/zip/cd873407810d966419d37c3e846fbdc94f024444"
+      "commit": "de3f4e624372e8f7fc96b6683d3e6a6013d9b16b",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs/zip/de3f4e624372e8f7fc96b6683d3e6a6013d9b16b"
     },
     {
       "name": "data/documentation/capture-vision-docs-js",
@@ -78,8 +78,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "capture-vision-docs-server",
-      "commit": "80ff8005381e590d3b3dfd0bfa84b271604a349a",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs-server/zip/80ff8005381e590d3b3dfd0bfa84b271604a349a"
+      "commit": "65ea00c4d0f98d2dd853f28756868ba4f0d1b5bd",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs-server/zip/65ea00c4d0f98d2dd853f28756868ba4f0d1b5bd"
     },
     {
       "name": "data/documentation/document-scanner-javascript",
@@ -98,8 +98,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "document-viewer-docs",
-      "commit": "a90d0f43cf503ed9efae6f72cbe9d4583bf4f41e",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/document-viewer-docs/zip/a90d0f43cf503ed9efae6f72cbe9d4583bf4f41e"
+      "commit": "ce903c61a4b40cd3dd5726c6550a7df3067d3a3c",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/document-viewer-docs/zip/ce903c61a4b40cd3dd5726c6550a7df3067d3a3c"
     },
     {
       "name": "data/documentation/mrz-scanner-docs-js",
