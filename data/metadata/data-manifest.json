@@ -118,8 +118,8 @@
       "branch": "master",
       "owner": "dynamsoft-docs",
       "repo": "web-twain-docs",
-      "commit": "3499ac9a523efc71f0d27c255afe2c93f33a9c42",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/web-twain-docs/zip/3499ac9a523efc71f0d27c255afe2c93f33a9c42"
+      "commit": "abfde7c9f02640f39f538067f7c4e42e4526b0af",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/web-twain-docs/zip/abfde7c9f02640f39f538067f7c4e42e4526b0af"
     },
     {
       "name": "data/samples/document-scanner-javascript-samples",
@@ -228,8 +228,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "barcode-reader-react-native-samples",
-      "commit": "75618b7661fc0883b433eb0a241bf1cccf44029e",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-react-native-samples/zip/75618b7661fc0883b433eb0a241bf1cccf44029e"
+      "commit": "bdd99d7ccd1b570f2ce9bf746545aecf48475a94",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-react-native-samples/zip/bdd99d7ccd1b570f2ce9bf746545aecf48475a94"
     },
     {
       "name": "data/samples/dynamsoft-capture-vision-c-cpp",
@@ -318,8 +318,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "capture-vision-react-native-samples",
-      "commit": "8dfc87bade9c9b3dbd7feac06915405360670404",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-react-native-samples/zip/8dfc87bade9c9b3dbd7feac06915405360670404"
+      "commit": "99347d26acabd2058fd5877e3dee69ecf1f7f357",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-react-native-samples/zip/99347d26acabd2058fd5877e3dee69ecf1f7f357"
     },
     {
       "name": "data/samples/dynamsoft-capture-vision-spm",
