@@ -8,8 +8,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "barcode-reader-docs-js",
-      "commit": "171c70f747e63a3b398be14ceb72ab53e3da8c84",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-js/zip/171c70f747e63a3b398be14ceb72ab53e3da8c84"
+      "commit": "ae6efd57e189218cfebcb734e34ead8224d9a9a5",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-js/zip/ae6efd57e189218cfebcb734e34ead8224d9a9a5"
     },
     {
       "name": "data/documentation/barcode-reader-docs-mobile",
@@ -48,8 +48,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "capture-vision-docs",
-      "commit": "de3f4e624372e8f7fc96b6683d3e6a6013d9b16b",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs/zip/de3f4e624372e8f7fc96b6683d3e6a6013d9b16b"
+      "commit": "c73a1ef02725df053108266c5bb24e88063d4275",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs/zip/c73a1ef02725df053108266c5bb24e88063d4275"
     },
     {
       "name": "data/documentation/capture-vision-docs-js",
@@ -58,8 +58,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "capture-vision-docs-js",
-      "commit": "143f95dee29450afa713e5626920ca0acbe69c6c",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs-js/zip/143f95dee29450afa713e5626920ca0acbe69c6c"
+      "commit": "cfe72e00b0704711ca37d652c3f57bcee7bf0075",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs-js/zip/cfe72e00b0704711ca37d652c3f57bcee7bf0075"
     },
     {
       "name": "data/documentation/capture-vision-docs-mobile",
@@ -148,8 +148,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "barcode-reader-javascript-samples",
-      "commit": "b8e3c1bb46b815ba6464331350cdcd2c3fb9dda2",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-javascript-samples/zip/b8e3c1bb46b815ba6464331350cdcd2c3fb9dda2"
+      "commit": "940fcd7a56d078294ae2e47eed33097594e4b02b",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-javascript-samples/zip/940fcd7a56d078294ae2e47eed33097594e4b02b"
     },
     {
       "name": "data/samples/dynamsoft-barcode-reader-c-cpp",
