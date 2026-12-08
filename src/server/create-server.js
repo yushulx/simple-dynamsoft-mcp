@@ -110,6 +110,9 @@ export function createMcpServerInstance({ pkgVersion, resourceIndexApi, ragApi, 
       "- api_level (high-level / low-level) applies ONLY to DBR mobile. Never ask about it, or pass it, for web, server, or any product other than DBR mobile.",
       "",
       "For scopes this MCP does not index (e.g. MRZ/MDS on mobile or server), tools return official documentation and sample links — pass those on rather than inventing code. For BBS, the quickstart and sample tools return its documentation and integration links.",
+      "",
+      "Companion skills:",
+      "- This server is the retrieval and provisioning layer: documentation, samples, versions, trial licenses and test images. If Dynamsoft SDK skills are installed (for example dynamsoft-sdk-skill), use them for implementation patterns, product trade-offs and pitfalls, and use this server for the facts they point at. Do not restate a skill's code patterns from memory, and do not re-derive what a skill already answers — search or read the document instead.",
       ...(withLicenseTools
         ? [
           "",

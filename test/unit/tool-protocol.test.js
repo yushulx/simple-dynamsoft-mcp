@@ -86,6 +86,9 @@ test("the server instructions name the optional tool groups only when registered
   assert.match(instructions, /prepare_trial_license/);
   assert.match(instructions, /generate_test_images/);
   assert.match(instructions, /generate_mrz_test_images/);
+  // The skills are the implementation layer; this server supplies the facts.
+  assert.match(instructions, /Companion skills/);
+  assert.match(instructions, /dynamsoft-sdk-skill/);
 });
 
 test("get_trial_page_url and get_license_guide answer without a portal session", async (t) => {

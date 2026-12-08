@@ -10,6 +10,21 @@ import {
   WEB_ONLY_OMIT_NOTE
 } from "../public-offerings.js";
 import { buildBbsAppReferenceResponse, buildUnsupportedPublicScopeResponse } from "./public-routing.js";
+import { licenseToolsEnabled } from "./register-license-tools.js";
+
+const TRIAL_PORTAL_URL = "https://www.dynamsoft.com/customer/license/trialLicense/";
+
+/* A trial key is a credential issued to an account, so it is never bundled or
+   printed. Quickstarts used to paste a static key out of the SDK metadata,
+   which contradicted the license tools — they exist precisely so a key comes
+   from an authorized portal request — and went stale. Callers are pointed at
+   the tools when this server exposes them, and at the official portal always. */
+export function trialLicenseHint() {
+  const viaTools = licenseToolsEnabled()
+    ? "call `prepare_trial_license` (status only, safe in a chat transcript) or `get_trial_license` (the key itself) on this server, or "
+    : "";
+  return `**Trial license:** never bundled — ${viaTools}apply at ${TRIAL_PORTAL_URL}`;
+}
 
 /* MRZ and MDS ship their own SDKs with their own versions: the MRZ web sample
    pins dynamsoft-mrz-scanner@4.x while the DCV bundle it is built on is 3.x.
@@ -352,7 +367,7 @@ export function registerQuickstartTools({
                 `# Quick Start: ${isPublicDcvProduct ? publicProductLabel : "DCV Server"} (${targetPlatform})`,
                 "",
                 `**SDK Version:** ${sdkEntry.version}`,
-                `**Trial License:** \`${registry.trial_license}\``,
+                `${trialLicenseHint()}`,
                 "",
                 installLines.length ? "## Install" : "",
                 installLines.length ? "```bash" : "",
@@ -397,7 +412,7 @@ export function registerQuickstartTools({
                     "",
                     sampleSourceLine(dedicatedPath),
                     `**SDK Version:** ${displayVersion}`,
-                    `**Trial License:** \`${registry.trial_license}\``,
+                    `${trialLicenseHint()}`,
                     mrzFields,
                     `## Sample: ${dedicatedSample}.html`,
                     "```html",
@@ -437,7 +452,7 @@ export function registerQuickstartTools({
                 `# Quick Start: ${isPublicDcvProduct ? publicProductLabel : "DCV Web"}`,
                 "",
                 `**SDK Version:** ${displayVersion}`,
-                `**Trial License:** \`${registry.trial_license}\``,
+                `${trialLicenseHint()}`,
                 "",
                 installLines.length ? "## Install" : "",
                 installLines.length ? "```bash" : "",
@@ -476,7 +491,7 @@ export function registerQuickstartTools({
                 `# Quick Start: ${isPublicDcvProduct ? publicProductLabel : "DCV Mobile"} (${targetPlatform})`,
                 "",
                 `**SDK Version:** ${sdkEntry.version}`,
-                `**Trial License:** \`${registry.trial_license}\``,
+                `${trialLicenseHint()}`,
                 "",
                 installLines.length ? "## Install" : "",
                 installLines.length ? "```bash" : "",
@@ -575,7 +590,7 @@ export function registerQuickstartTools({
               "",
               sampleSourceLine(samplePath),
               `**SDK Version:** ${sdkEntry.version}`,
-              `**Trial License:** \`${registry.trial_license}\``,
+              `${trialLicenseHint()}`,
               "",
               installLines.length ? "## Install" : "",
               installLines.length ? "```bash" : "",
@@ -617,7 +632,7 @@ export function registerQuickstartTools({
                 "",
                 sampleSourceLine(getWebSamplePath("frameworks", normalizedPlatform)),
                 `**SDK Version:** ${sdkEntry.version}`,
-                `**Trial License:** \`${registry.trial_license}\``,
+                `${trialLicenseHint()}`,
                 `**Starter profile:** ${normalizedPlatform} framework project available`,
                 "",
                 "## Install (npm)",
@@ -707,7 +722,7 @@ export function registerQuickstartTools({
               "",
               sampleSourceLine(samplePath),
               `**SDK Version:** ${sdkEntry.version}`,
-              `**Trial License:** \`${registry.trial_license}\``,
+              `${trialLicenseHint()}`,
               "**Starter profile:** Foundational-first",
               "",
               "Use the foundational web flow first so capture and decoding remain explicit and easier to adapt.",
@@ -895,7 +910,7 @@ Add camera permissions in Platforms/Android/AndroidManifest.xml and Platforms/iO
           `**SDK Version:** ${sdkEntry.version}`,
           `**API Level:** ${level}`,
           servedVariant !== sampleName ? `**Variant:** ${servedVariant} (Kotlin)` : "",
-          `**Trial License:** \`${registry.trial_license}\``,
+          `${trialLicenseHint()}`,
           "",
           deps,
           "",
@@ -929,7 +944,7 @@ Add camera permissions in Platforms/Android/AndroidManifest.xml and Platforms/iO
               "",
               sampleSourceLine(samplePath),
               `**SDK Version:** ${sdkEntry.version}`,
-              `**Trial License:** \`${registry.trial_license}\``,
+              `${trialLicenseHint()}`,
               "",
               "## Option 1: CDN",
               "```html",
@@ -1007,7 +1022,7 @@ Add camera permissions in Platforms/Android/AndroidManifest.xml and Platforms/iO
               "",
               sampleSourceLine(samplePath),
               `**SDK Version:** ${sdkEntry.version}`,
-              `**Trial License:** \`${registry.trial_license}\``,
+              `${trialLicenseHint()}`,
               "",
               "## Option 1: CDN",
               "```html",

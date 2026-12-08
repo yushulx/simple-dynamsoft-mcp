@@ -7,6 +7,7 @@ import {
   attachRequestLogging,
   buildHttpRequestContext,
   describeClientIp,
+  redactLicenseKeys,
   resolveClientIp
 } from "../../src/observability/request-logging.js";
 
@@ -133,8 +134,7 @@ test("flags tool results with isError and JSON-RPC errors for resources/read", a
   assert.deepEqual(resourceDetail.error, { code: -32603, message: "Resource not found" });
 });
 
-test("derives result_links and flags a retrieval call that answered with nothing", async (t) => {
-  const readLogs = captureLogs(t);
+test("derives result_links and flags a retrieval call that answered with nothing", async (t) => {  const readLogs = captureLogs(t);
   const file = createFakeFile();
   const transport = createFakeTransport();
   attachRequestLogging(transport, { transport: "stdio" }, { env: {}, file });
@@ -328,4 +328,44 @@ test("a failed send is logged as undelivered and the error is rethrown", async (
   assert.equal(summary.send_failed, true);
   assert.equal(summary.send_error, "socket closed");
   assert.equal(file.entries[0].send_failed, true);
+});
+
+test("a license key never reaches the detailed request log", async (t) => {
+  const readLogs = captureLogs(t);
+  const file = createFakeFile();
+  const transport = createFakeTransport();
+  attachRequestLogging(transport, { transport: "stdio" }, { env: {}, file });
+
+  const dlsKey = "DLS2eyJvcmdhbml6YXRpb25JRCI6IjEyMyIsImhhbmRzaGFrZUNvZGUiOiJhYmMifQ==";
+  const legacyKey = "t0088QAAAf8O1c9Zk3TaP3Z3wL5kB1s3";
+
+  transport.onmessage({
+    jsonrpc: "2.0",
+    id: 1,
+    method: "tools/call",
+    params: { name: "describe_license", arguments: { license_key: dlsKey } }
+  });
+  await transport.send({
+    jsonrpc: "2.0",
+    id: 1,
+    result: { content: [{ type: "text", text: JSON.stringify({ licenseKey: dlsKey, productKey: legacyKey }) }] }
+  });
+
+  const [entry] = file.entries;
+  const serialized = JSON.stringify(entry);
+  assert.equal(serialized.includes(dlsKey), false, "a DLS2 key must not be written to disk");
+  assert.equal(serialized.includes(legacyKey), false, "a legacy key must not be written to disk");
+  assert.match(serialized, /\[redacted-license-key\]/);
+  // The stderr summary carries no arguments or bodies, so it is unaffected.
+  assert.equal(JSON.stringify(readLogs()).includes(dlsKey), false);
+});
+
+test("redactLicenseKeys walks nested values and leaves everything else alone", () => {
+  assert.equal(redactLicenseKeys("plain text"), "plain text");
+  assert.equal(redactLicenseKeys(undefined), undefined);
+  assert.equal(redactLicenseKeys(42), 42);
+  assert.deepEqual(
+    redactLicenseKeys({ a: ["DLS2eyJvcmdhbml6YXRpb25JRCI6IjEyMyJ9"], b: { c: "t0088QAAAf8O1c9Zk3TaP3Z3wL5kB1s3" } }),
+    { a: ["[redacted-license-key]"], b: { c: "[redacted-license-key]" } }
+  );
 });

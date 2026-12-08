@@ -15,6 +15,21 @@ const LOGGED_METHODS = new Map([
 // dedicated flag keeps it queryable without parsing bodies.
 const RETRIEVAL_TOOLS = new Set(["search", "list_samples"]);
 
+// A DLS2 envelope, or the legacy `t0…` form Dynamic Web TWAIN uses. The
+// detailed log writes arguments and responses to disk, and `get_trial_license`
+// returns a key by design, so a key must never survive into a log file.
+const LICENSE_KEY_PATTERN = /DLS2[A-Za-z0-9+/=]{8,}|\bt0[A-Za-z0-9]{16,}\b/g;
+const REDACTED_KEY = "[redacted-license-key]";
+
+function redactLicenseKeys(value) {
+  if (typeof value === "string") return value.replace(LICENSE_KEY_PATTERN, REDACTED_KEY);
+  if (Array.isArray(value)) return value.map(redactLicenseKeys);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, redactLicenseKeys(entry)]));
+  }
+  return value;
+}
+
 function countResultLinks(result) {
   const content = result?.content;
   if (!Array.isArray(content)) return undefined;
@@ -207,8 +222,8 @@ function attachRequestLogging(transport, context = {}, {
 
     file?.write(createLogEntry("mcp", request.event, {
       ...summary,
-      arguments: isToolCall ? limitForLog(params.arguments || {}, maxChars) : undefined,
-      response: rpcError ? undefined : limitForLog(message.result, maxChars)
+      arguments: isToolCall ? redactLicenseKeys(limitForLog(params.arguments || {}, maxChars)) : undefined,
+      response: rpcError ? undefined : redactLicenseKeys(limitForLog(message.result, maxChars))
     }, level));
   }
 
@@ -239,5 +254,6 @@ export {
   buildHttpRequestContext,
   describeClientIp,
   limitForLog,
+  redactLicenseKeys,
   resolveClientIp
 };
