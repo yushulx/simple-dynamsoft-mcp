@@ -1,5 +1,5 @@
 import { basename, dirname, join } from "node:path";
-import { existsSync, renameSync, rmSync } from "node:fs";
+import { cpSync, existsSync, renameSync, rmSync } from "node:fs";
 
 function sleepMs(delayMs) {
   return new Promise((resolve) => setTimeout(resolve, delayMs));
@@ -62,25 +62,49 @@ function buildBackupPath(targetPath, { pathApi, now } = {}) {
   return activePathApi.join(parent, `${repoName}.bak-${nowValue()}`);
 }
 
-function replaceDirectoryWithRollback(targetPath, stagedPath) {
-  const backupPath = buildBackupPath(targetPath);
+function isCrossDeviceError(error) {
+  if (error?.code === "EXDEV") return true;
+  return /EXDEV|cross-device|cross-device link/i.test(String(error?.message || ""));
+}
+
+/* rename(2) only works within one filesystem. Lazy hydration stages a repo
+   under os.tmpdir() and moves it into the cache root, and on Windows those are
+   routinely different drives (C: temp, D: cache), where rename fails with
+   EXDEV. Copy then delete is slower but correct, so it is the fallback rather
+   than an error the caller has to explain away. */
+function moveDirectory(from, to, { rename = renameSync, copy = cpSync, remove = rmSync } = {}) {
+  try {
+    rename(from, to);
+    return "rename";
+  } catch (error) {
+    if (!isCrossDeviceError(error)) throw error;
+    copy(from, to, { recursive: true });
+    remove(from, { recursive: true, force: true });
+    return "copy";
+  }
+}
+
+function replaceDirectoryWithRollback(targetPath, stagedPath, options = {}) {
+  const { rename = renameSync, copy = cpSync, remove = rmSync } = options;
+  const move = (from, to) => moveDirectory(from, to, { rename, copy, remove });
+  const backupPath = buildBackupPath(targetPath, options);
   let movedExisting = false;
   try {
     if (existsSync(targetPath)) {
-      renameSync(targetPath, backupPath);
+      move(targetPath, backupPath);
       movedExisting = true;
     }
 
-    renameSync(stagedPath, targetPath);
+    move(stagedPath, targetPath);
     if (movedExisting && existsSync(backupPath)) {
-      rmSync(backupPath, { recursive: true, force: true });
+      remove(backupPath, { recursive: true, force: true });
     }
   } catch (error) {
     if (existsSync(targetPath)) {
-      rmSync(targetPath, { recursive: true, force: true });
+      remove(targetPath, { recursive: true, force: true });
     }
     if (movedExisting && existsSync(backupPath)) {
-      renameSync(backupPath, targetPath);
+      move(backupPath, targetPath);
     }
     throw error;
   }
@@ -102,6 +126,8 @@ export {
   shouldRetryDownloadError,
   withRetry,
   buildBackupPath,
+  isCrossDeviceError,
+  moveDirectory,
   replaceDirectoryWithRollback,
   buildHydrationFailureMessage
 };

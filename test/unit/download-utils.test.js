@@ -1,12 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, win32 } from "node:path";
 import { tmpdir } from "node:os";
 import {
   withRetry,
   shouldRetryDownloadError,
   buildHydrationFailureMessage,
+  isCrossDeviceError,
+  moveDirectory,
   replaceDirectoryWithRollback,
   buildBackupPath
 } from "../../src/data/download-utils.js";
@@ -64,6 +66,74 @@ test("replaceDirectoryWithRollback swaps directory content", () => {
 
   replaceDirectoryWithRollback(target, staged);
   assert.equal(readFileSync(join(target, "new.txt"), "utf8"), "new");
+
+  rmSync(root, { recursive: true, force: true });
+});
+
+test("isCrossDeviceError recognises EXDEV by code and by message", () => {
+  assert.equal(isCrossDeviceError({ code: "EXDEV" }), true);
+  assert.equal(isCrossDeviceError(new Error("EXDEV: cross-device link not permitted")), true);
+  assert.equal(isCrossDeviceError(new Error("EPERM: operation not permitted")), false);
+  assert.equal(isCrossDeviceError(undefined), false);
+});
+
+test("moveDirectory falls back to copy when rename crosses devices", () => {
+  const root = mkdtempSync(join(tmpdir(), "mcp-move-directory-"));
+  const from = join(root, "from");
+  const to = join(root, "to");
+  mkdirSync(from, { recursive: true });
+  writeFileSync(join(from, "file.txt"), "payload");
+
+  const exdev = Object.assign(new Error("EXDEV: cross-device link not permitted"), { code: "EXDEV" });
+  const how = moveDirectory(from, to, {
+    rename: () => { throw exdev; }
+  });
+
+  assert.equal(how, "copy");
+  assert.equal(readFileSync(join(to, "file.txt"), "utf8"), "payload");
+  assert.equal(existsSync(from), false, "the staged copy is removed after a successful copy");
+
+  rmSync(root, { recursive: true, force: true });
+});
+
+test("moveDirectory rethrows a rename failure that is not cross-device", () => {
+  const root = mkdtempSync(join(tmpdir(), "mcp-move-directory-"));
+  const from = join(root, "from");
+  mkdirSync(from, { recursive: true });
+
+  assert.throws(
+    () => moveDirectory(from, join(root, "to"), {
+      rename: () => { throw Object.assign(new Error("EPERM"), { code: "EPERM" }); }
+    }),
+    /EPERM/
+  );
+
+  rmSync(root, { recursive: true, force: true });
+});
+
+test("replaceDirectoryWithRollback still swaps when the staged move crosses devices", () => {
+  const root = mkdtempSync(join(tmpdir(), "mcp-atomic-replace-exdev-"));
+  const target = join(root, "target");
+  const staged = join(root, "staged");
+  mkdirSync(target, { recursive: true });
+  mkdirSync(staged, { recursive: true });
+  writeFileSync(join(target, "old.txt"), "old");
+  writeFileSync(join(staged, "new.txt"), "new");
+
+  const realRename = renameSync;
+  replaceDirectoryWithRollback(target, staged, {
+    rename: (from, to) => {
+      // Only the staged -> target move crosses devices in this scenario.
+      if (String(from).includes("staged")) {
+        throw Object.assign(new Error("EXDEV: cross-device link not permitted"), { code: "EXDEV" });
+      }
+      return realRename(from, to);
+    }
+  });
+
+  assert.equal(readFileSync(join(target, "new.txt"), "utf8"), "new");
+  assert.equal(existsSync(join(target, "old.txt")), false);
+  assert.equal(existsSync(staged), false);
 
   rmSync(root, { recursive: true, force: true });
 });

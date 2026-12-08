@@ -260,13 +260,18 @@ test("discoverMrzWebSamples ignores nested asset folders and route index pages",
   const samples = discoverMrzWebSamples();
   if (skipWithoutSampleData(t, samples)) return;
 
-  assert.deepEqual(samples.root, ["demo", "hello-world"]);
+  // The upstream repo ships demo/, frameworks/, hello-world.html and
+  // use-file-input.html; the scenario pages moved to the root, so there is no
+  // scenarios category any more.
+  assert.deepEqual(samples.root, ["demo", "hello-world", "use-file-input"]);
   assert.deepEqual(samples.frameworks, ["angular", "react-hooks", "vue"]);
-  assert.deepEqual(samples.scenarios, ["use-file-input"]);
+  assert.equal(samples.scenarios, undefined);
   assert.ok(!Object.values(samples).flat().includes("assets"));
   assert.ok(!Object.values(samples).flat().includes("css"));
   assert.ok(!Object.values(samples).flat().includes("font"));
   assert.ok(!Object.values(samples).flat().includes("index"));
+  // The frameworks folder is a category, not a sample.
+  assert.ok(!Object.values(samples).flat().includes("frameworks"));
 });
 
 test("discoverMdsWebSamples ignores nested asset folders and route index pages", (t) => {
