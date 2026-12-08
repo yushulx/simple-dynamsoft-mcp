@@ -9,7 +9,7 @@ import {
   normalizeProduct,
   registry
 } from "../../src/server/resource-index.js";
-import { registerQuickstartTools } from "../../src/server/tools/register-quickstart-tools.js";
+import { registerQuickstartTools, resolvePublicSdkVersion } from "../../src/server/tools/register-quickstart-tools.js";
 
 function registerQuickstart() {
   const handlers = new Map();
@@ -54,4 +54,31 @@ test("MRZ quickstart still hydrates its inline samples", async () => {
 
   await assert.rejects(quickstart({ product: "mrz", platform: "js" }), /lazy download failed/);
   assert.equal(hydrated[0].product, "mrz");
+});
+
+test("a public product reports its own SDK version, not the DCV bundle version", () => {
+  const fakeRegistry = {
+    sdks: {
+      "dcv-web": { version: "3.6.6000" },
+      "mrz-web": { version: "4.1.0" },
+      "mds-web": { version: "2.0.0" }
+    }
+  };
+  const dcvWeb = fakeRegistry.sdks["dcv-web"];
+
+  assert.equal(resolvePublicSdkVersion(fakeRegistry, "mrz", dcvWeb), "4.1.0");
+  assert.equal(resolvePublicSdkVersion(fakeRegistry, "mds", dcvWeb), "2.0.0");
+  // A plain DCV request has no public product to prefer.
+  assert.equal(resolvePublicSdkVersion(fakeRegistry, "", dcvWeb), "3.6.6000");
+  // No entry for the public product, or no registry at all: fall back.
+  assert.equal(resolvePublicSdkVersion({ sdks: { "dcv-web": dcvWeb } }, "mrz", dcvWeb), "3.6.6000");
+  assert.equal(resolvePublicSdkVersion(undefined, "mrz", undefined), "");
+});
+
+test("the real registry keeps the MRZ SDK version apart from the DCV bundle", () => {
+  const dcvWeb = registry.sdks["dcv-web"];
+  const mrzWeb = registry.sdks["mrz-web"];
+  assert.ok(dcvWeb?.version, "dcv-web version should be present");
+  assert.ok(mrzWeb?.version, "mrz-web version should be present");
+  assert.equal(resolvePublicSdkVersion(registry, "mrz", dcvWeb), mrzWeb.version);
 });

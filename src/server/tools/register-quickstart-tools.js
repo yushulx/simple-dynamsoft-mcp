@@ -11,6 +11,16 @@ import {
 } from "../public-offerings.js";
 import { buildBbsAppReferenceResponse, buildUnsupportedPublicScopeResponse } from "./public-routing.js";
 
+/* MRZ and MDS ship their own SDKs with their own versions: the MRZ web sample
+   pins dynamsoft-mrz-scanner@4.x while the DCV bundle it is built on is 3.x.
+   Printing the bundle version told callers to install a version that does not
+   exist for the product they asked about, so the public entry wins whenever
+   there is one. `product` is empty for a plain DCV request. */
+export function resolvePublicSdkVersion(registry, product, fallbackEntry) {
+  const publicEntry = product ? registry?.sdks?.[`${product}-web`] : null;
+  return publicEntry?.version || fallbackEntry?.version || "";
+}
+
 export function registerQuickstartTools({
   server,
   registry,
@@ -362,6 +372,7 @@ export function registerQuickstartTools({
 
         if (effectiveEdition === "web") {
           const sdkEntry = registry.sdks["dcv-web"];
+          const displayVersion = resolvePublicSdkVersion(registry, isPublicDcvProduct ? normalizedProduct : "", sdkEntry);
           if (isPublicDcvProduct) {
             // Serve the hydrated hello-world sample inline instead of link-only.
             // The MRZ sample repo ships runnable single-file starters (#136); the
@@ -385,7 +396,7 @@ export function registerQuickstartTools({
                     `# Quick Start: ${publicProductLabel} Web`,
                     "",
                     sampleSourceLine(dedicatedPath),
-                    `**SDK Version:** ${sdkEntry.version}`,
+                    `**SDK Version:** ${displayVersion}`,
                     `**Trial License:** \`${registry.trial_license}\``,
                     mrzFields,
                     `## Sample: ${dedicatedSample}.html`,
@@ -425,7 +436,7 @@ export function registerQuickstartTools({
               text: [
                 `# Quick Start: ${isPublicDcvProduct ? publicProductLabel : "DCV Web"}`,
                 "",
-                `**SDK Version:** ${sdkEntry.version}`,
+                `**SDK Version:** ${displayVersion}`,
                 `**Trial License:** \`${registry.trial_license}\``,
                 "",
                 installLines.length ? "## Install" : "",
