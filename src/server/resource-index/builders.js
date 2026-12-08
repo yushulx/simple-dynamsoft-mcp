@@ -10,13 +10,9 @@ import {
   PUBLIC_OFFERING_PRODUCTS
 } from "../public-offerings.js";
 
-const MRZ_MATCHER = /(?:\bmrz\b|machine[-\s]?readable[-\s]?zone|passport)/i;
-/* Only MRZ is reclassified out of the DCV resources. There is deliberately no
-   matcher for MDS: this server serves MDS as web/JavaScript only, so mapping
-   DCV mobile document-scan resources onto it would advertise a mobile edition
-   that no tool here can serve, and every such entry would become a dead end.
-   DCV mobile document-scan resources are therefore dropped, like the DCV
-   server ones — see productSelection.notIndexed for the signpost. */
+/* Capture Vision is a public product here, so its resources are indexed as
+   `dcv` and nothing is reclassified onto another product. The MRZ and MDS
+   entries come from their own dedicated documentation roots. */
 const WEB_FRAMEWORK_PLATFORMS = new Set(["react", "vue", "angular", "next", "nuxt", "svelte", "blazor", "capacitor", "electron", "es6", "native-ts", "pwa", "requirejs", "webview"]);
 
 function normalizeFrameworkTag(tag) {
@@ -162,7 +158,7 @@ function buildProductSelectionGuidanceText() {
     "",
     "## Dynamsoft Capture Vision (DCV) Components",
     "",
-    "DCV is the framework behind the packaged products. Its components can be combined into one pipeline when no packaged product covers the use case. DCV is not a selectable product in this MCP's tools; DBR search covers the shared Capture Vision API pages. Confirm platform support for a combination in current documentation or with Dynamsoft.",
+    "DCV is the framework behind the packaged products, and it is a selectable product in this MCP: pick it when a second capability is needed beyond barcodes, or when the UX must differ from the packaged MRZ Scanner / MDS flows. DBR is a submodule of DCV, so the same CaptureVisionRouter code works with either package after changing the import. Confirm platform support for a combination in current documentation or with Dynamsoft.",
     "",
     "- Dynamsoft Camera Enhancer (DCE): camera preview, camera selection, focus and zoom, frame supply to other components, and capture UI. Include it only when camera input is required. Docs: https://www.dynamsoft.com/camera-enhancer/docs/core/introduction/",
     "- Barcode Reader (DBR) component: barcode decoding inside a combined pipeline. When barcode reading is the only task, recommend the DBR product instead.",
@@ -211,40 +207,6 @@ function buildProductSelectionGuidanceText() {
   ].join("\n");
 }
 
-function getEntryClassificationText(entry) {
-  return [
-    entry.title,
-    entry.summary,
-    entry.uri,
-    entry.path,
-    Array.isArray(entry.tags) ? entry.tags.join(" ") : ""
-  ].filter(Boolean).join(" ");
-}
-
-function classifyDcvPublicProduct(entry) {
-  if (entry.edition === "web" || entry.platform === "web") {
-    return "";
-  }
-
-  const text = getEntryClassificationText(entry);
-  const isSupportedMrzEdition = entry.edition === "mobile";
-
-  if (isSupportedMrzEdition && MRZ_MATCHER.test(text)) {
-    return "mrz";
-  }
-
-  return "";
-}
-
-function rewriteProductInUri(uri, product) {
-  if (typeof uri !== "string" || !uri.includes("://") || !product) return uri;
-  const [scheme, rest] = uri.split("://");
-  const parts = String(rest || "").split("/");
-  if (parts.length === 0) return uri;
-  parts[0] = product;
-  return `${scheme}://${parts.join("/")}`;
-}
-
 function rewritePublicTitle(title, publicProduct) {
   if (typeof title !== "string") return title;
   const base = title
@@ -275,33 +237,6 @@ function rewritePublicSummary(summary, publicProduct) {
       .replace(/^core documentation/i, "MRZ core documentation");
   }
   return withoutBrand;
-}
-
-function toPublicEntry(entry) {
-  if (!entry?.product || entry.product !== "dcv") {
-    return entry;
-  }
-
-  const publicProduct = classifyDcvPublicProduct(entry);
-  if (!publicProduct) {
-    return null;
-  }
-
-  return {
-    ...entry,
-    product: publicProduct,
-    uri: rewriteProductInUri(entry.uri, publicProduct),
-    title: rewritePublicTitle(entry.title, publicProduct),
-    summary: rewritePublicSummary(entry.summary, publicProduct),
-    tags: Array.from(new Set([...(entry.tags || []), publicProduct]))
-  };
-}
-
-function addPublicResourceToIndex(addResourceToIndex, entry) {
-  const publicEntry = toPublicEntry(entry);
-  if (publicEntry) {
-    addResourceToIndex(publicEntry);
-  }
 }
 
 function encodeDocSlug(slug) {
@@ -367,7 +302,7 @@ function addMarkdownDocResources({
     // Pages tied to one platform's release (BBS release notes) carry that platform's version.
     const articleVersion = resolveVersion ? resolveVersion(article) : version;
 
-    addPublicResourceToIndex(addResourceToIndex, {
+    addResourceToIndex({
       id: `${idPrefix}-${i}`,
       uri: `${uriPrefix}/${platform}/${articleVersion}/${slug}`,
       type: "doc",
@@ -493,7 +428,6 @@ function buildIndexData({
       if (entry.type !== "doc" && entry.type !== "sample") continue;
 
       const editionName = entry.edition === "python" ? "server" : (entry.edition || "web");
-      if (entry.product === "mrz" && editionName === "mobile") continue;
       if (!products[entry.product].editions[editionName]) {
         const version = entry.version
           || LATEST_VERSIONS[entry.product]?.[editionName]
@@ -556,26 +490,6 @@ function buildIndexData({
         guideUri: PRODUCT_SELECTION_GUIDE_URI,
         publicOfferings: [...PUBLIC_OFFERING_PRODUCTS],
         capabilities: { ...CAPABILITY_FACTS },
-        /* Scopes that ship in the bundled data but are deliberately not indexed.
-           toPublicEntry drops every DCV entry it cannot map onto a public
-           product, so without this an agent that looks for server-side
-           driver-license, GS1 AI, MRZ or VIN scenario samples concludes they do
-           not exist. They cannot be searched, listed or fetched here; the
-           upstream repositories are the only way in. */
-        notIndexed: [
-          {
-            scope: "Capture Vision server scenario samples",
-            what: "Server/desktop samples for driver-license parsing, GS1 AI parsing, MRZ scanning and VIN scanning.",
-            why: "This server indexes the public product editions only, so these samples are not searchable, listable or fetchable through any tool here.",
-            upstream: [
-              { platform: "python", url: "https://github.com/Dynamsoft/capture-vision-python-samples" },
-              { platform: "nodejs", url: "https://github.com/Dynamsoft/capture-vision-nodejs-samples" },
-              { platform: "dotnet", url: "https://github.com/Dynamsoft/capture-vision-dotnet-samples" },
-              { platform: "java", url: "https://github.com/Dynamsoft/capture-vision-java-samples" },
-              { platform: "cpp", url: "https://github.com/Dynamsoft/capture-vision-cpp-samples" }
-            ]
-          }
-        ],
         offerings: {
           dwt: {
             name: "Dynamic Web TWAIN",
@@ -599,11 +513,23 @@ function buildIndexData({
             webOnly: false,
             editions: ["mobile", "web", "server"],
             whenToUse: [
-              "Barcode workflows across server/desktop, web, and mobile. The only product with multiple editions.",
+              "Barcode-only workflows across server/desktop, web, and mobile: the smaller dependency.",
               "Web uses a foundational-first flow (BarcodeScanner RTU also available); this is not selected via api_level.",
               "api_level (high-level = BarcodeScanner RTU, low-level = foundational) applies only to DBR mobile."
             ],
             docsUrls: { ...PUBLIC_DOCS_URLS.dbr }
+          },
+          dcv: {
+            name: "Dynamsoft Capture Vision",
+            abbreviation: "DCV",
+            webOnly: false,
+            editions: ["core", "mobile", "web", "server"],
+            whenToUse: [
+              "Barcodes plus any other capability (document normalization, label/MRZ recognition, code parsing): DBR is a submodule of DCV, and the same CaptureVisionRouter code works with either package after changing the import.",
+              "A custom document or MRZ experience: MRZ Scanner and MDS are packaged flows, so a different UX or workflow is a DCV job built on templates such as DetectAndNormalizeDocument_Default and ReadPassportAndId.",
+              "Server/desktop scenario samples (driver license, GS1 AI, MRZ, VIN) live here."
+            ],
+            docsUrl: PUBLIC_DOCS_URLS.dcv
           },
           mrz: {
             name: "MRZ Scanner",
@@ -611,8 +537,7 @@ function buildIndexData({
             webOnly: true,
             platforms: ["js"],
             whenToUse: [
-              "Passport and machine-readable-zone workflows. Served here as web/JavaScript only; mobile/server scopes return official reference links.",
-              "A native mobile MRZ SDK exists, and its documentation is indexed and readable under doc://mrz/mobile/... (versioned by the Capture Vision major). Do not tell a user that mobile MRZ is unsupported: only the samples and the quickstart are web-only here."
+              "Passport and machine-readable-zone workflows as a preset scan screen. Served here as web/JavaScript only; for mobile, server, or a custom MRZ experience use DCV."
             ],
             docsUrl: PUBLIC_DOCS_URLS.mrz
           },
@@ -990,7 +915,7 @@ function buildResourceIndex({
 
   for (const sampleName of discoverDcvWebSamples()) {
     const scenarioTags = getDcvScenarioTags(sampleName);
-    addPublicResourceToIndex(addResourceToIndex, {
+    addResourceToIndex({
       id: `dcv-web-${sampleName}`,
       uri: `sample://dcv/web/web/${dcvWebVersion}/${sampleName}`,
       type: "sample",
@@ -1082,7 +1007,7 @@ function buildResourceIndex({
   for (const platform of getDcvMobilePlatforms()) {
     for (const sampleName of discoverDcvMobileSamples(platform)) {
       const scenarioTags = getDcvScenarioTags(sampleName);
-      addPublicResourceToIndex(addResourceToIndex, {
+      addResourceToIndex({
         id: `dcv-mobile-${platform}-${sampleName}`,
         uri: `sample://dcv/mobile/${platform}/${dcvMobileVersion}/${sampleName}`,
         type: "sample",
@@ -1122,7 +1047,7 @@ function buildResourceIndex({
   for (const platform of getDcvServerPlatforms()) {
     for (const sampleName of discoverDcvServerSamples(platform)) {
       const scenarioTags = getDcvScenarioTags(sampleName);
-      addPublicResourceToIndex(addResourceToIndex, {
+      addResourceToIndex({
         id: `dcv-${platform}-${sampleName}`,
         uri: `sample://dcv/server/${platform}/${dcvServerVersion}/${sampleName}`,
         type: "sample",

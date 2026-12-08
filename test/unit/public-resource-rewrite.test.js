@@ -144,12 +144,13 @@ test("buildResourceIndex publishes richer public product-selection guidance", as
   assert.ok(content.text.includes(CAPABILITY_FACTS.batchScanning), "Known Capability Facts should render the batch scanning fact");
 });
 
-test("buildIndexData public product selection omits deprecated DCV metadata", () => {
+test("buildIndexData public product selection lists DCV as an offering", () => {
   const indexData = buildIndexData({
     LATEST_VERSIONS: TEST_LATEST_VERSIONS,
     LATEST_MAJOR: TEST_LATEST_MAJOR,
     resourceIndex: [
       { type: "doc", product: "dbr", edition: "web", platform: "web", version: TEST_LATEST_VERSIONS.dbr.web },
+      { type: "doc", product: "dcv", edition: "web", platform: "web", version: TEST_LATEST_VERSIONS.dcv.web },
       { type: "doc", product: "dwt", edition: "web", platform: "web", version: TEST_LATEST_VERSIONS.dwt.web },
       { type: "doc", product: "ddv", edition: "web", platform: "web", version: TEST_LATEST_VERSIONS.ddv.web },
       { type: "doc", product: "mrz", edition: "web", platform: "web", version: TEST_LATEST_VERSIONS.dcv.web },
@@ -158,26 +159,30 @@ test("buildIndexData public product selection omits deprecated DCV metadata", ()
     ]
   });
 
-  assert.deepEqual(indexData.productSelection.publicOfferings, ["dwt", "ddv", "dbr", "mrz", "mds", "bbs"]);
+  assert.deepEqual(indexData.productSelection.publicOfferings, ["dwt", "ddv", "dbr", "dcv", "mrz", "mds", "bbs"]);
   assert.ok(!("dcvBackedOfferings" in indexData.productSelection), "Should not expose dcvBackedOfferings");
+  assert.ok(indexData.productSelection.offerings.dcv, "DCV should be described in the offerings");
+  assert.match(indexData.productSelection.offerings.dcv.whenToUse.join(" "), /submodule of DCV/i);
 });
 
-test("buildIndexData uses public MRZ and MDS web versions and hides MRZ mobile from the compact index", () => {
+test("buildIndexData keeps MRZ and MDS on their own web version and shows DCV editions", () => {
   const indexData = buildIndexData({
     LATEST_VERSIONS: TEST_LATEST_VERSIONS,
     LATEST_MAJOR: TEST_LATEST_MAJOR,
     resourceIndex: [
       { type: "doc", product: "mrz", edition: "web", platform: "web", version: TEST_LATEST_VERSIONS.mrz.web },
-      { type: "sample", product: "mrz", edition: "mobile", platform: "android", version: TEST_LATEST_VERSIONS.dcv.mobile },
+      { type: "doc", product: "dcv", edition: "mobile", platform: "android", version: TEST_LATEST_VERSIONS.dcv.mobile },
       { type: "doc", product: "mds", edition: "web", platform: "web", version: TEST_LATEST_VERSIONS.mds.web }
     ]
   });
 
   assert.equal(indexData.products.mrz.editions.web.version, TEST_LATEST_VERSIONS.mrz.web);
   assert.equal(indexData.products.mds.editions.web.version, TEST_LATEST_VERSIONS.mds.web);
-  assert.equal(indexData.products.mrz.editions.mobile, undefined, "Should not expose MRZ mobile in the compact index");
   assert.equal(indexData.products.mrz.latestMajor, TEST_LATEST_MAJOR.mrz, "Should derive MRZ latestMajor from the public web version");
   assert.equal(indexData.products.mds.latestMajor, TEST_LATEST_MAJOR.mds, "Should derive MDS latestMajor from the public web version");
+  // Mobile MRZ is a Capture Vision job, so the mobile entries belong to DCV.
+  assert.equal(indexData.products.mrz.editions.mobile, undefined);
+  assert.equal(indexData.products.dcv.editions.mobile.version, TEST_LATEST_VERSIONS.dcv.mobile);
 });
 
 test("buildIndexData lists only android and ios for BBS with each app's own version", () => {
@@ -429,7 +434,7 @@ test("buildResourceIndex does not reclassify dcv web docs into public mrz or mds
   assert.deepEqual(publicWebDocs, []);
 });
 
-test("DCV mobile document-scan resources are dropped, never reclassified to MDS", () => {
+test("DCV mobile document-scan resources are indexed as DCV, not reclassified to MDS", () => {
   const entries = [];
 
   buildResourceIndex(createBuilderArgs((entry) => entries.push(entry), {
@@ -444,11 +449,13 @@ test("DCV mobile document-scan resources are dropped, never reclassified to MDS"
     ]
   }));
 
-  const publicMobileDocs = entries.filter((entry) => entry.type === "doc" && entry.edition === "mobile");
-  assert.deepEqual(publicMobileDocs, [], "no mobile edition may be advertised that no tool can serve");
+  const mobileDocs = entries.filter((entry) => entry.type === "doc" && entry.edition === "mobile");
+  assert.equal(mobileDocs.length, 1);
+  assert.equal(mobileDocs[0].product, "dcv", "a mobile document-scan page belongs to Capture Vision");
+  assert.match(mobileDocs[0].uri, /^doc:\/\/dcv\/mobile\//);
 });
 
-test("DCV server scenario samples are dropped but signposted in get_index", () => {
+test("DCV server scenario samples are indexed and searchable", () => {
   const entries = [];
 
   buildResourceIndex(createBuilderArgs((entry) => entries.push(entry), {
@@ -458,26 +465,21 @@ test("DCV server scenario samples are dropped but signposted in get_index", () =
   }));
 
   const serverSamples = entries.filter((entry) => entry.type === "sample" && entry.edition === "server");
-  assert.deepEqual(serverSamples, [], "server scenario samples stay out of the index");
+  assert.deepEqual(serverSamples.map((entry) => entry.product), ["dcv", "dcv", "dcv"]);
+  assert.deepEqual(
+    serverSamples.map((entry) => entry.uri.split("/").pop()),
+    ["driver_license_scanner", "gs1_ai_scanner", "mrz_scanner"]
+  );
 
   const indexData = buildIndexData({
     LATEST_VERSIONS: TEST_LATEST_VERSIONS,
     LATEST_MAJOR: TEST_LATEST_MAJOR,
-    resourceIndex: [
-      { type: "doc", product: "dbr", edition: "web", platform: "web", version: TEST_LATEST_VERSIONS.dbr.web }
-    ]
+    resourceIndex: serverSamples
   });
-
-  const [notIndexed] = indexData.productSelection.notIndexed;
-  assert.match(notIndexed.scope, /server scenario samples/i);
-  assert.match(notIndexed.why, /not searchable/i);
-  assert.deepEqual(notIndexed.upstream.map((entry) => entry.platform), ["python", "nodejs", "dotnet", "java", "cpp"]);
-  for (const entry of notIndexed.upstream) {
-    assert.match(entry.url, /^https:\/\/github\.com\/Dynamsoft\/capture-vision-[a-z-]+-samples$/);
-  }
+  assert.equal(indexData.products.dcv.editions.server.sampleCount, 3);
 });
 
-test("the MRZ offering says mobile documentation exists instead of implying no mobile support", () => {
+test("the MRZ offering points at DCV for mobile and custom experiences", () => {
   const indexData = buildIndexData({
     LATEST_VERSIONS: TEST_LATEST_VERSIONS,
     LATEST_MAJOR: TEST_LATEST_MAJOR,
@@ -487,9 +489,7 @@ test("the MRZ offering says mobile documentation exists instead of implying no m
   });
 
   const whenToUse = indexData.productSelection.offerings.mrz.whenToUse.join("\n");
-  assert.match(whenToUse, /native mobile MRZ SDK exists/i);
-  assert.match(whenToUse, /doc:\/\/mrz\/mobile\//);
-  assert.match(whenToUse, /do not tell a user that mobile MRZ is unsupported/i);
-  // The compact index still lists the web edition only.
+  assert.match(whenToUse, /use DCV/i);
+  // The compact index still lists the web edition only for MRZ itself.
   assert.equal(indexData.products.mrz.editions.mobile, undefined);
 });

@@ -73,7 +73,8 @@ function buildUnsupportedPublicScopeResponse(product, edition, platform) {
     content: [{
       type: "text",
       text: [
-        `${redirect.label} ${scope} is not indexed in this MCP yet. Use these official links instead.`,
+        `${redirect.label} ${scope} is a Capture Vision (DCV) job, not a packaged ${redirect.label} scope: ${redirect.label} Scanner and MDS are preset flows, and a different UX, platform or workflow is built on DCV.`,
+        `Call the same tool with product="dcv" and the same edition/platform, then follow what it returns.`,
         "Reference links:",
         `- Docs: ${redirect.docsUrl}`,
         `- Samples: ${redirect.samplesUrl}`

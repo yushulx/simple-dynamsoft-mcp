@@ -6,9 +6,14 @@ Supported products:
 - Dynamic Web TWAIN (DWT)
 - Dynamsoft Document Viewer (DDV)
 - Dynamsoft Barcode Reader (DBR): mobile, web, server/desktop
+- Dynamsoft Capture Vision (DCV): core, mobile, web, server/desktop
 - Dynamsoft MRZ Scanner (MRZ)
 - Dynamsoft Mobile Scanner (MDS)
 - Dynamsoft Batch Barcode Scanner (BBS): Android/iOS app (documentation only, no SDK)
+
+DBR is a submodule of DCV, so pick DBR for barcode-only work and DCV as soon as a second capability (document normalization, label/MRZ recognition, code parsing) or a custom UX is needed. MRZ Scanner and MDS are preset flows served here as web/JavaScript; their mobile and server scopes are DCV jobs, and the tools point you there.
+
+This server is the retrieval and provisioning layer. If the [Dynamsoft SDK skills](https://github.com/yushulx/dynamsoft-sdk-skill) are installed, they carry the implementation patterns, product trade-offs and pitfalls; use this server for the documentation, samples, versions, trial licenses and test images they point at.
 
 Default transport is `stdio`. Native Streamable HTTP is also supported at `/mcp`.
 

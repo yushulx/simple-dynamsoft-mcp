@@ -5,7 +5,7 @@ import {
   buildUnknownPublicProductResponse,
   isKnownPublicOffering,
   API_LEVEL_NOTE,
-  DBR_ONLY_EDITIONS_NOTE,
+  EDITIONS_NOTE,
   PUBLIC_DOCS_URLS,
   WEB_ONLY_OMIT_NOTE
 } from "../public-offerings.js";
@@ -179,9 +179,9 @@ export function registerQuickstartTools({
         "- BBS is an Android/iOS app, not an SDK: there is no starter code, so get_quickstart only returns its docs and integration links.",
         "",
         "PARAMETERS:",
-        "- product (required): dbr, dwt, ddv, mrz, mds, or bbs.",
-        `- edition: core, mobile, web, or server. ${DBR_ONLY_EDITIONS_NOTE} Inferred from platform if omitted.`,
-        `- platform: only DBR spans multiple platforms (android, ios, js, python, cpp, java, dotnet, nodejs, react, vue, angular, flutter, react-native, maui, etc.). ${WEB_ONLY_OMIT_NOTE}`,
+        "- product (required): dbr, dcv, dwt, ddv, mrz, mds, or bbs.",
+        `- edition: core, mobile, web, or server. ${EDITIONS_NOTE} Inferred from platform if omitted.`,
+        `- platform: DBR and DCV span multiple platforms (android, ios, js, python, cpp, java, dotnet, nodejs, react, vue, angular, flutter, react-native, maui, etc.). ${WEB_ONLY_OMIT_NOTE}`,
         "- language: kotlin, java, swift, js, ts, python, cpp, csharp, react, vue, angular. Helps select the best sample variant.",
         "- version: Version constraint. Latest major is used by default.",
         `- api_level: ${API_LEVEL_NOTE}`,
@@ -192,8 +192,8 @@ export function registerQuickstartTools({
         "RELATED TOOLS: search (find specific docs or samples), get_sample_files (get full multi-file project), resolve_version (version numbers only)."
       ].join("\n"),
       inputSchema: {
-        product: z.string().trim().min(1, "Product is required.").describe("Product: dbr, dwt, ddv, mrz, mds, bbs"),
-        edition: z.string().optional().describe(`Edition: core, mobile, web, server/desktop. ${DBR_ONLY_EDITIONS_NOTE}`),
+        product: z.string().trim().min(1, "Product is required.").describe("Product: dbr, dcv, dwt, ddv, mrz, mds, bbs"),
+        edition: z.string().optional().describe(`Edition: core, mobile, web, server/desktop. ${EDITIONS_NOTE}`),
         platform: z.string().optional().describe(`Platform (DBR only spans multiple): android, ios, maui, react-native, flutter, js, python, cpp, java, dotnet, nodejs, angular, blazor, capacitor, electron, es6, native-ts, next, nuxt, pwa, react, requirejs, svelte, vue, webview, spm, core. ${WEB_ONLY_OMIT_NOTE}`),
         language: z.string().optional().describe("Language hint: kotlin, java, swift, js, ts, python, cpp, csharp, react, vue, angular"),
         version: z.string().optional().describe("Version constraint"),

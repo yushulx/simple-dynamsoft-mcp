@@ -210,7 +210,7 @@ test("tool descriptions are comprehensive (10+ lines, key phrases)", { concurren
   }
 });
 
-test("server and tool descriptions advertise only public offerings", { concurrency: false }, (t) => {
+test("server and tool descriptions advertise the public offerings, DCV included", { concurrency: false }, (t) => {
   const registered = withRegisteredToolsSpy(t);
 
   const server = createMcpServerInstance({
@@ -228,23 +228,25 @@ test("server and tool descriptions advertise only public offerings", { concurren
   assert.match(serverDescription, /MRZ/i);
   assert.match(serverDescription, /MDS/i);
   assert.match(serverDescription, /BBS/i);
-  assert.doesNotMatch(serverDescription, /Capture Vision/i);
-  assert.doesNotMatch(serverDescription, /DCV/i);
+  // Capture Vision is a public product here, so it must be advertised.
+  assert.match(serverDescription, /Capture Vision/i);
+  assert.match(serverDescription, /DCV/i);
 
   const getIndexDescription = registered.get("get_index").def.description;
   assert.match(getIndexDescription, /MRZ/i);
   assert.match(getIndexDescription, /MDS/i);
+  assert.match(getIndexDescription, /dcv/i);
   assert.doesNotMatch(getIndexDescription, /DBR-vs-DCV/i);
 
   const resolveVersionDescription = registered.get("resolve_version").def.description;
   assert.match(resolveVersionDescription, /mrz/i);
   assert.match(resolveVersionDescription, /mds/i);
-  assert.doesNotMatch(resolveVersionDescription, /dcv/i);
+  assert.match(resolveVersionDescription, /dcv/i);
 
   const getSampleFilesDescription = registered.get("get_sample_files").def.description;
   assert.match(getSampleFilesDescription, /MRZ/i);
   assert.match(getSampleFilesDescription, /MDS/i);
-  assert.doesNotMatch(getSampleFilesDescription, /dcv/i);
+  assert.match(getSampleFilesDescription, /dcv/i);
 });
 
 function withRegisteredResourcesSpy(t, run) {

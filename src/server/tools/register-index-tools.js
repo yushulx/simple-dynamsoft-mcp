@@ -3,7 +3,7 @@ import { SEARCH_PASSAGE_COUNT, buildSearchResultsResponse, createHitDescriber, f
 import {
   buildUnknownPublicProductResponse,
   isKnownPublicOffering,
-  DBR_ONLY_EDITIONS_NOTE,
+  EDITIONS_NOTE,
   PRODUCT_SELECTION_GUIDANCE,
   WEB_ONLY_OMIT_NOTE
 } from "../public-offerings.js";
@@ -94,9 +94,9 @@ export function registerIndexTools({
         "",
         "PARAMETERS:",
         "- query (required): Keywords or exact sample ID. Examples: 'barcode scanning from camera', 'MRZ passport reader', 'hello-world'.",
-        "- product: dbr, dwt, ddv, mrz, mds, or bbs. Use DBR for barcode-only, MRZ for passport/machine-readable-zone workflows, MDS for document scan or normalization workflows, and BBS for questions about the batch barcode scanning app.",
-        `- edition: core, mobile, web, or server. ${DBR_ONLY_EDITIONS_NOTE}`,
-        `- platform: only DBR spans multiple platforms (android, ios, js, python, cpp, java, dotnet, nodejs, react, vue, angular, flutter, react-native, maui, etc.). ${WEB_ONLY_OMIT_NOTE}`,
+        "- product: dbr, dcv, dwt, ddv, mrz, mds, or bbs. Use DBR for barcode-only, MRZ for passport/machine-readable-zone workflows, MDS for document scan or normalization workflows, and BBS for questions about the batch barcode scanning app.",
+        `- edition: core, mobile, web, or server. ${EDITIONS_NOTE}`,
+        `- platform: DBR and DCV span multiple platforms (android, ios, js, python, cpp, java, dotnet, nodejs, react, vue, angular, flutter, react-native, maui, etc.). ${WEB_ONLY_OMIT_NOTE}`,
         "- version: Version constraint (e.g. '10', '11.x'). Only latest major is served by default.",
         "- type: 'doc', 'sample', 'index', 'policy', or 'any' (default). Use 'sample' to restrict to sample results.",
         "- limit: 1-10 (default 5). Max number of results.",
@@ -108,8 +108,8 @@ export function registerIndexTools({
       ].join("\n"),
       inputSchema: {
         query: z.string().trim().min(1, "Query is required.").describe("Keywords to search across docs and samples."),
-        product: z.string().optional().describe("Product: dbr, dwt, ddv, mrz, mds, bbs"),
-        edition: z.string().optional().describe(`Edition: core, mobile, web, server/desktop. ${DBR_ONLY_EDITIONS_NOTE}`),
+        product: z.string().optional().describe("Product: dbr, dcv, dwt, ddv, mrz, mds, bbs"),
+        edition: z.string().optional().describe(`Edition: core, mobile, web, server/desktop. ${EDITIONS_NOTE}`),
         platform: z.string().optional().describe(`Platform (DBR only spans multiple): android, ios, maui, react-native, flutter, js, python, cpp, java, dotnet, nodejs, angular, blazor, capacitor, electron, es6, native-ts, next, nuxt, pwa, react, requirejs, svelte, vue, webview, spm, core. ${WEB_ONLY_OMIT_NOTE}`),
         version: z.string().optional().describe("Version constraint (major or full version)"),
         type: z.enum(["doc", "sample", "index", "policy", "any"]).optional(),

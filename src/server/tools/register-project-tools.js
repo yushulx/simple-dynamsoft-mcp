@@ -5,7 +5,7 @@ import {
   buildUnknownPublicProductResponse,
   isKnownPublicOffering,
   API_LEVEL_NOTE,
-  DBR_ONLY_EDITIONS_NOTE,
+  EDITIONS_NOTE,
   WEB_ONLY_OMIT_NOTE
 } from "../public-offerings.js";
 import { buildBbsAppReferenceResponse, buildUnsupportedPublicScopeResponse } from "./public-routing.js";
@@ -92,9 +92,9 @@ export function registerProjectTools({
         "- BBS is an Android/iOS app, not an SDK, so it has no sample projects; this tool only returns its docs and integration links.",
         "",
         "PARAMETERS:",
-        "- product (required): dbr, dwt, ddv, mrz, mds, or bbs.",
-        `- edition: mobile, web, or server. ${DBR_ONLY_EDITIONS_NOTE}`,
-        `- platform: only DBR spans multiple platforms (android, ios, js, python, cpp, java, dotnet, nodejs, react, vue, angular, flutter, react-native, maui, etc.). ${WEB_ONLY_OMIT_NOTE}`,
+        "- product (required): dbr, dcv, dwt, ddv, mrz, mds, or bbs.",
+        `- edition: mobile, web, or server. ${EDITIONS_NOTE}`,
+        `- platform: DBR and DCV span multiple platforms (android, ios, js, python, cpp, java, dotnet, nodejs, react, vue, angular, flutter, react-native, maui, etc.). ${WEB_ONLY_OMIT_NOTE}`,
         "- version: Version constraint. Latest major is used by default.",
         "- sample_id: Sample identifier as returned by list_samples (e.g. 'hello-world', 'ScanSingleBarcode'). Requires product/edition.",
         "- resource_uri: A sample:// URI as returned by search (e.g. 'sample://dbr/mobile/android/10/high-level/ScanSingleBarcode' or 'sample://mrz/server/python/3/mrz_scanner'). Preferred over sample_id when available.",
@@ -107,8 +107,8 @@ export function registerProjectTools({
         "RELATED TOOLS: list_samples (discover sample IDs), search (find samples by keyword), get_quickstart (quick single-file snippet)."
       ].join("\n"),
       inputSchema: {
-        product: z.string().optional().describe("Product: dbr, dwt, ddv, mrz, mds, bbs. Optional when resource_uri is provided (the URI already encodes it)."),
-        edition: z.string().optional().describe(`Edition: mobile, web, server/desktop. ${DBR_ONLY_EDITIONS_NOTE}`),
+        product: z.string().optional().describe("Product: dbr, dcv, dwt, ddv, mrz, mds, bbs. Optional when resource_uri is provided (the URI already encodes it)."),
+        edition: z.string().optional().describe(`Edition: mobile, web, server/desktop. ${EDITIONS_NOTE}`),
         platform: z.string().optional().describe(`Platform (DBR only spans multiple): android, ios, maui, react-native, flutter, js, python, cpp, java, dotnet, nodejs, angular, blazor, capacitor, electron, es6, native-ts, next, nuxt, pwa, react, requirejs, svelte, vue, webview. ${WEB_ONLY_OMIT_NOTE}`),
         version: z.string().optional().describe("Version constraint"),
         sample_id: z.string().optional().describe("Sample identifier (name or path)"),

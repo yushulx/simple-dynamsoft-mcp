@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   buildUnknownPublicProductResponse,
   isKnownPublicOffering,
-  DBR_ONLY_EDITIONS_NOTE,
+  EDITIONS_NOTE,
   WEB_ONLY_OMIT_NOTE
 } from "../public-offerings.js";
 
@@ -68,9 +68,9 @@ export function registerVersionTools({
         "- For browsing docs or samples, use search or list_samples (they already scope to latest major).",
         "",
         "PARAMETERS:",
-        "- product (required): dbr, dwt, ddv, mrz, mds, or bbs.",
-        `- edition: core, mobile, web, or server. ${DBR_ONLY_EDITIONS_NOTE} Omit to see all editions for the product.`,
-        `- platform: only DBR spans multiple platforms (android, ios, js, python, cpp, java, dotnet, nodejs, etc.). ${WEB_ONLY_OMIT_NOTE} Helps narrow edition when ambiguous.`,
+        "- product (required): dbr, dcv, dwt, ddv, mrz, mds, or bbs.",
+        `- edition: core, mobile, web, or server. ${EDITIONS_NOTE} Omit to see all editions for the product.`,
+        `- platform: DBR and DCV span multiple platforms (android, ios, js, python, cpp, java, dotnet, nodejs, etc.). ${WEB_ONLY_OMIT_NOTE} Helps narrow edition when ambiguous.`,
         "- constraint: Version constraint like 'latest', '11.x', '10'. Only latest major version is served; legacy versions (e.g. DBR v9) return an error with migration guidance.",
         "- feature: Optional feature hint for version policy checks.",
         "",
@@ -81,8 +81,8 @@ export function registerVersionTools({
         "RELATED TOOLS: get_quickstart (includes version in starter code), get_index (shows version overview)."
       ].join("\n"),
       inputSchema: {
-        product: z.string().trim().min(1, "Product is required.").describe("Product: dbr, dwt, ddv, mrz, mds, bbs"),
-        edition: z.string().optional().describe(`Edition: core, mobile, web, server/desktop. ${DBR_ONLY_EDITIONS_NOTE}`),
+        product: z.string().trim().min(1, "Product is required.").describe("Product: dbr, dcv, dwt, ddv, mrz, mds, bbs"),
+        edition: z.string().optional().describe(`Edition: core, mobile, web, server/desktop. ${EDITIONS_NOTE}`),
         platform: z.string().optional().describe(`Platform (DBR only spans multiple): android, ios, maui, react-native, flutter, js, python, cpp, java, dotnet, nodejs, angular, blazor, capacitor, electron, es6, native-ts, next, nuxt, pwa, react, requirejs, svelte, vue, webview, spm, core. ${WEB_ONLY_OMIT_NOTE}`),
         constraint: z.string().optional().describe("Version constraint, e.g., latest, 11.x, 10"),
         feature: z.string().optional().describe("Optional feature hint")
@@ -147,6 +147,41 @@ export function registerVersionTools({
           `- Edition: ${normalizedEdition}`,
           displayPlatform ? `- Platform: ${displayPlatform}` : "",
           `- Latest major: v${LATEST_MAJOR.dbr}`,
+          `- Resolved version: ${resolved}`
+        ].filter(Boolean);
+
+        return { content: [{ type: "text", text: lines.join("\n") }] };
+      }
+
+      if (normalizedProduct === "dcv") {
+        if (!normalizedEdition) {
+          const lines = [
+            "# DCV Version Resolution",
+            `- Latest major: v${LATEST_MAJOR.dcv}`,
+            `- Core: ${LATEST_VERSIONS.dcv.core}`,
+            `- Mobile: ${LATEST_VERSIONS.dcv.mobile}`,
+            `- Web: ${LATEST_VERSIONS.dcv.web}`,
+            `- Server/Desktop: ${LATEST_VERSIONS.dcv.server}`,
+            "",
+            "Specify edition/platform to resolve a single version."
+          ];
+          return { content: [{ type: "text", text: lines.join("\n") }] };
+        }
+
+        const resolved = LATEST_VERSIONS.dcv[normalizedEdition];
+        if (!resolved) {
+          return {
+            isError: true,
+            content: [{ type: "text", text: `Edition "${normalizedEdition}" is not hosted by this MCP server.` }]
+          };
+        }
+
+        const displayPlatform = normalizedPlatform === "web" ? "js" : normalizedPlatform;
+        const lines = [
+          "# DCV Version Resolution",
+          `- Edition: ${normalizedEdition}`,
+          displayPlatform ? `- Platform: ${displayPlatform}` : "",
+          `- Latest major: v${LATEST_MAJOR.dcv}`,
           `- Resolved version: ${resolved}`
         ].filter(Boolean);
 
