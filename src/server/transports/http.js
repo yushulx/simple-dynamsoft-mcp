@@ -12,7 +12,8 @@ async function startHttpServer({
   createServer,
   isReady = () => true,
   getReadinessState = () => ({}),
-  registerSignalHandlers = true
+  registerSignalHandlers = true,
+  onShutdown = async () => {}
 }) {
   logEvent("transport", "server_start", { mode: "http", host, port, path: mcpPath });
 
@@ -120,6 +121,9 @@ async function startHttpServer({
       httpServer.close(() => resolve());
     });
     await closeRequestLogFile();
+    // Runs before the exit so anything holding a child process (the license
+    // sign-in browser) gets a chance to close it.
+    await onShutdown().catch(() => {});
     process.exit(0);
   };
 

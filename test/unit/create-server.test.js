@@ -4,6 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createMcpServerInstance } from "../../src/server/create-server.js";
+import { expectedAnnotations, expectedToolNames } from "../fixtures/expected-tools.js";
 
 function withRegisteredToolsSpy(t) {
   const registered = new Map();
@@ -32,15 +33,7 @@ test("createMcpServerInstance registers expected tool surface", { concurrency: f
     ragApi: {}
   });
 
-  const expectedTools = [
-    "get_index",
-    "search",
-    "read_document",
-    "list_samples",
-    "resolve_version",
-    "get_quickstart",
-    "get_sample_files"
-  ];
+  const expectedTools = expectedToolNames();
 
   const registeredToolNames = [...registered.keys()];
 
@@ -55,11 +48,60 @@ test("createMcpServerInstance registers expected tool surface", { concurrency: f
     assert.ok(toolDef, `create-server should expose definition for ${toolName}`);
     assert.equal(typeof toolDef.handler, "function", `${toolName} should have a wired handler`);
     assert.ok(toolDef.def.annotations, `${toolName} should have annotations`);
-    assert.equal(toolDef.def.annotations.readOnlyHint, true, `${toolName} should be readOnlyHint`);
+    assert.deepEqual(
+      toolDef.def.annotations,
+      expectedAnnotations(toolName),
+      `${toolName} should declare the expected annotations`
+    );
     assert.equal(toolDef.def.annotations.destructiveHint, false, `${toolName} should not be destructiveHint`);
-    assert.equal(toolDef.def.annotations.idempotentHint, true, `${toolName} should be idempotentHint`);
-    assert.equal(toolDef.def.annotations.openWorldHint, false, `${toolName} should not be openWorldHint`);
   }
+});
+
+test("license and generator tools can be switched off per deployment", { concurrency: false }, (t) => {
+  const registered = withRegisteredToolsSpy(t);
+  const previous = {
+    license: process.env.MCP_LICENSE_TOOLS,
+    generators: process.env.MCP_TEST_IMAGE_TOOLS
+  };
+  process.env.MCP_LICENSE_TOOLS = "off";
+  process.env.MCP_TEST_IMAGE_TOOLS = "off";
+  t.after(() => {
+    if (previous.license === undefined) delete process.env.MCP_LICENSE_TOOLS;
+    else process.env.MCP_LICENSE_TOOLS = previous.license;
+    if (previous.generators === undefined) delete process.env.MCP_TEST_IMAGE_TOOLS;
+    else process.env.MCP_TEST_IMAGE_TOOLS = previous.generators;
+  });
+
+  createMcpServerInstance({
+    pkgVersion: "0.0.0-test",
+    resourceIndexApi: {
+      getPinnedResources: () => [],
+      parseResourceUri: () => null,
+      ensureLatestMajor: () => ({ ok: true }),
+      readResourceContent: async () => null
+    },
+    ragApi: {}
+  });
+
+  const names = [...registered.keys()];
+  assert.equal(names.includes("prepare_trial_license"), false, "license tools should be off");
+  assert.equal(names.includes("generate_test_images"), false, "generator tools should be off");
+  assert.equal(names.includes("get_index"), true, "documentation tools should stay on");
+
+  // The instructions must not advertise tools that are not registered.
+  const server = createMcpServerInstance({
+    pkgVersion: "0.0.0-test",
+    resourceIndexApi: {
+      getPinnedResources: () => [],
+      parseResourceUri: () => null,
+      ensureLatestMajor: () => ({ ok: true }),
+      readResourceContent: async () => null
+    },
+    ragApi: {}
+  });
+  const instructions = server.server._instructions ?? "";
+  assert.doesNotMatch(instructions, /prepare_trial_license/);
+  assert.doesNotMatch(instructions, /generate_test_images/);
 });
 
 test("tool descriptions are comprehensive (10+ lines, key phrases)", { concurrency: false }, (t) => {
@@ -104,11 +146,45 @@ test("tool descriptions are comprehensive (10+ lines, key phrases)", { concurren
     get_sample_files: {
       minLines: 10,
       requiredPhrases: ["sample_id", "resource_uri", "list_samples", "search", "inline", "bbs"]
+    },
+    prepare_trial_license: {
+      minLines: 10,
+      requiredPhrases: ["status", "never the key", "get_trial_license", "get_license_guide", "get_trial_page_url"]
+    },
+    get_trial_license: {
+      minLines: 10,
+      requiredPhrases: ["licenseKey", "force_refresh", "prepare_trial_license", "describe_license", "get_license_guide"]
+    },
+    get_license_guide: {
+      minLines: 10,
+      requiredPhrases: ["product", "platform", "framework", "prepare_trial_license", "get_trial_page_url"]
+    },
+    describe_license: {
+      minLines: 10,
+      requiredPhrases: ["license_key", "masked", "expiry", "get_trial_license", "get_license_guide"]
+    },
+    get_trial_page_url: {
+      minLines: 10,
+      requiredPhrases: ["url", "product", "package", "prepare_trial_license", "get_license_guide"]
+    },
+    generate_test_images: {
+      minLines: 10,
+      requiredPhrases: ["preset", "seed", "samples", "symbology", "degradations", "annotations.json", "generate_mrz_test_images"]
+    },
+    generate_mrz_test_images: {
+      minLines: 10,
+      requiredPhrases: ["preset", "seed", "samples", "doc_type", "degradations", "annotations.json", "generate_test_images"]
+    },
+    describe_test_image_generators: {
+      minLines: 10,
+      requiredPhrases: ["symbologies", "presets", "degradation", "generate_test_images", "generate_mrz_test_images"]
     }
   };
   const requiredSections = ["WHEN TO USE:", "PARAMETERS:", "RETURNS:", "RELATED TOOLS:"];
+  const available = new Set(expectedToolNames());
 
   for (const [toolName, expected] of Object.entries(expectations)) {
+    if (!available.has(toolName)) continue;
     const toolDef = registered.get(toolName);
     assert.ok(toolDef, `${toolName} must be registered`);
 

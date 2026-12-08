@@ -9,6 +9,7 @@ import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { ensureResourceIndexReady, LATEST_MAJOR, LATEST_VERSIONS, resourceIndex } from "../src/server/resource-index.js";
+import { expectedToolNames } from './fixtures/expected-tools.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -116,7 +117,7 @@ await test('Server responds to initialize request', async () => {
     assert(response.result.serverInfo.name === 'simple-dynamsoft-mcp', 'Server name should match');
 });
 
-await test('tools/list returns the minimal tool surface', async () => {
+await test('tools/list returns the expected tool surface', async () => {
     const response = await sendRequest({
         jsonrpc: '2.0',
         id: 1,
@@ -127,17 +128,9 @@ await test('tools/list returns the minimal tool surface', async () => {
     assert(response.result.tools, 'Should have tools array');
 
     const toolNames = response.result.tools.map(t => t.name);
-    const expectedTools = [
-        'get_index',
-        'search',
-        'read_document',
-        'list_samples',
-        'resolve_version',
-        'get_quickstart',
-        'get_sample_files'
-    ];
+    const expectedTools = expectedToolNames();
 
-    assert(response.result.tools.length === expectedTools.length, `Expected ${expectedTools.length} tools`);
+    assert(response.result.tools.length === expectedTools.length, `Expected ${expectedTools.length} tools, got ${response.result.tools.length}`);
     for (const expected of expectedTools) {
         assert(toolNames.includes(expected), `Missing tool: ${expected}`);
     }

@@ -8,6 +8,7 @@ import { MCP_HTTP_PATH, resolveRuntimeConfig } from "./server/runtime-config.js"
 import { startStdioServer } from "./server/transports/stdio.js";
 import { startHttpServer } from "./server/transports/http.js";
 import { logEvent } from "./observability/logging.js";
+import { licenseToolsEnabled } from "./server/tools/register-license-tools.js";
 
 const pkgUrl = new URL("../package.json", import.meta.url);
 const pkg = JSON.parse(readFileSync(pkgUrl, "utf8"));
@@ -140,6 +141,43 @@ function logStartupFailure(error) {
   logEvent("startup", "failed", { message }, { level: "error" });
 }
 
+/* An interactive license sign-in deliberately leaves its browser window open
+   while it waits for the user, so a retry does not relaunch it. The spawned
+   child keeps this process alive, which means a client disconnect or a signal
+   has to close it explicitly — otherwise the window outlives the MCP session.
+   The import is lazy so a server without the license tools never loads it. */
+function closeLicenseBrowser() {
+  if (!licenseToolsEnabled()) return Promise.resolve();
+  return import("./license/session.js")
+    .then((session) => session.closeBrowser())
+    .catch(() => {
+      // No browser was opened, or the module failed to load: shutdown continues.
+    });
+}
+
+function attachStdioShutdown() {
+  let closing = false;
+  const shutdown = async (reason) => {
+    if (closing) return;
+    closing = true;
+    logEvent("transport", "server_shutdown", { mode: "stdio", reason });
+    await closeLicenseBrowser();
+    process.exit(0);
+  };
+
+  process.on("SIGINT", () => {
+    void shutdown("SIGINT");
+  });
+  process.on("SIGTERM", () => {
+    void shutdown("SIGTERM");
+  });
+  // stdin closing means the client is gone. Let the event loop drain after the
+  // browser is closed instead of exiting here, so buffered output still flushes.
+  process.stdin.once("end", () => {
+    void closeLicenseBrowser();
+  });
+}
+
 if (runtimeConfig.transport === "http") {
   await startHttpServer({
     host: runtimeConfig.host,
@@ -147,7 +185,8 @@ if (runtimeConfig.transport === "http") {
     mcpPath: MCP_HTTP_PATH,
     createServer,
     isReady: () => startupState.ready,
-    getReadinessState: () => ({ stage: startupState.stage })
+    getReadinessState: () => ({ stage: startupState.stage }),
+    onShutdown: closeLicenseBrowser
   });
   startupTiming.mark("http_listener_ready", {
     host: runtimeConfig.host,
@@ -168,6 +207,7 @@ if (runtimeConfig.transport === "http") {
 } else {
   try {
     const dataStatus = await initializeRuntime();
+    attachStdioShutdown();
     await startStdioServer({ createServer });
     startupTiming.mark("stdio_listener_ready");
     await maybePrewarm();

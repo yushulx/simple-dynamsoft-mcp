@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { expectedToolNames } from "../fixtures/expected-tools.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -258,19 +259,11 @@ async function createStdioClient({
   };
 }
 
-async function runCoreAssertions(client, { requestTimeoutMs = 60000 } = {}) {
+async function runCoreAssertions(client, { requestTimeoutMs = 60000, env = process.env } = {}) {
   const requestOptions = { timeout: requestTimeoutMs };
   const tools = await client.listTools(undefined, requestOptions);
   const toolNames = tools.tools.map((tool) => tool.name);
-  const expectedTools = [
-    "get_index",
-    "search",
-    "read_document",
-    "list_samples",
-    "resolve_version",
-    "get_quickstart",
-    "get_sample_files"
-  ];
+  const expectedTools = expectedToolNames(env);
   assert.equal(tools.tools.length, expectedTools.length, "Unexpected tool count");
   for (const tool of expectedTools) {
     assert.ok(toolNames.includes(tool), `Missing tool: ${tool}`);

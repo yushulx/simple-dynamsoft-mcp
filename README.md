@@ -296,7 +296,7 @@ mcpServers:
 
 ## Available Tools
 
-The server exposes this minimal tool surface:
+Documentation and samples:
 
 - `get_index` -- compact product/version/sample index with selection guidance, known capability facts (OCR, VIN, ID documents, batch scanning), and `productSelection.guideUri` pointing to the full product-selection guide
 - `search` -- semantic search across docs and samples (also accepts exact sample IDs); returns `doc://` and `sample://` links plus the matched passage (up to ~1500 chars) of the top 3 results (`content: "none"` returns links and short snippets only). Sample hits include their public GitHub source URL. Without `edition`/`platform`, MRZ and MDS search their web edition, and a DBR query that names exactly one edition (for example "web app" or "Android") searches that edition and says so
@@ -305,6 +305,24 @@ The server exposes this minimal tool surface:
 - `resolve_version` -- resolve current version for a product/edition/platform
 - `get_quickstart` -- opinionated quickstart: picks a sample by scenario, returns its GitHub source link, install instructions, and code
 - `get_sample_files` -- get full project files for a known sample (discovered via list_samples or search), led by a `Source:` line with the sample's GitHub URL (`manifest_only: true` returns the link and file list without contents)
+
+Trial licenses (set `MCP_LICENSE_TOOLS=off` to remove them):
+
+- `prepare_trial_license` -- make sure a trial key exists in the local cache and return **only** a status, never the key, so it is safe inside a chat transcript. May open a browser for the Dynamsoft Google sign-in and may spend one of the account's trial requests when no valid key is available
+- `get_trial_license` -- return the full key, expiry and source for a program outside the conversation (writes into `.env`, CI secrets, build config)
+- `get_license_guide` -- how to wire a key into an app for a product and platform, with the key always shown as an environment variable
+- `describe_license` -- inspect a cached key without revealing it (masked preview, format, expiry, product, edition)
+- `get_trial_page_url` -- the official trial page for applying by hand
+
+The license tools accept the portal's own product catalog (`dcv`, `dbr`, `dwt`, `ddv`, `mrz`, `mds`, `mwc`, `dwt-ddv`), which is wider than the documentation products above. Keys and the portal session are stored under `DYNAMSOFT_LICENSE_HOME` (default `~/.dynamsoft-license-mcp`). Interactive sign-in drives your own Chrome/Edge over the DevTools protocol and needs Node 22 or newer; on older runtimes the tools still work and point you at the manual trial page.
+
+Test images for measuring SDK performance (set `MCP_TEST_IMAGE_TOOLS=off` to remove them):
+
+- `generate_test_images` -- seeded, reproducible barcode/QR test images (13 symbologies, `clean`/`easy`/`medium`/`hard`/`mixed` presets, 15 degradation rows) plus an `annotations.json` in the `barcode-benchmark/1.0` schema: expected text and format per symbol, corner quads in image pixels, and the degradations actually applied
+- `generate_mrz_test_images` -- seeded passport, ID-card and visa images (TD3/TD2/MRVA/MRVB) plus `annotations.json` in the `mrz-benchmark/1.0` schema: MRZ text, parsed fields, check digits and the MRZ band quad
+- `describe_test_image_generators` -- supported symbologies and payload rules, presets, degradation rows, limits and the allowed output root
+
+Same seed and settings reproduce the same test cases, so SDK versions and settings can be compared on identical input. Images are written under `MCP_TEST_IMAGE_DIR` (default `<tmp>/dynamsoft-test-images`); `output_dir` cannot escape that root. Expected text is what a decoder returns, not what was typed: EAN-13 and MSI gain a check digit, an odd-length ITF gains a leading zero, and Codabar loses its start/stop characters. Rendering uses the optional native module `@napi-rs/canvas`; on a platform without a prebuilt binary the server still starts and these tools return an actionable message.
 
 BBS is a ready-made Android/iOS app, not an SDK: `search` and `read_document` serve its documentation, while `list_samples`, `get_quickstart`, and `get_sample_files` return its docs and integration links instead of code.
 

@@ -10,12 +10,16 @@ import { registerSampleTools } from "./tools/register-sample-tools.js";
 import { registerVersionTools } from "./tools/register-version-tools.js";
 import { registerQuickstartTools } from "./tools/register-quickstart-tools.js";
 import { registerProjectTools } from "./tools/register-project-tools.js";
+import { registerLicenseTools, licenseToolsEnabled } from "./tools/register-license-tools.js";
+import { registerGeneratorTools, generatorToolsEnabled } from "./tools/register-generator-tools.js";
 
 // `delivery` is "full" (default) or "links": a links-only connection gets docs
 // and sample links but no code blocks or file contents from any tool or
 // resource (see helpers/delivery.js).
 export function createMcpServerInstance({ pkgVersion, resourceIndexApi, ragApi, delivery }) {
   const linksOnly = normalizeDelivery(delivery) === DELIVERY_LINKS;
+  const withLicenseTools = licenseToolsEnabled();
+  const withGeneratorTools = generatorToolsEnabled();
   const {
     registry,
     LATEST_VERSIONS,
@@ -106,6 +110,22 @@ export function createMcpServerInstance({ pkgVersion, resourceIndexApi, ragApi, 
       "- api_level (high-level / low-level) applies ONLY to DBR mobile. Never ask about it, or pass it, for web, server, or any product other than DBR mobile.",
       "",
       "For scopes this MCP does not index (e.g. MRZ/MDS on mobile or server), tools return official documentation and sample links — pass those on rather than inventing code. For BBS, the quickstart and sample tools return its documentation and integration links.",
+      ...(withLicenseTools
+        ? [
+          "",
+          "Trial licenses:",
+          "- When the user is about to write or run SDK code and has no key, call prepare_trial_license first. It returns a status only, never the key, so it is safe inside a chat transcript.",
+          "- Use get_trial_license only when a program outside the conversation needs the key value itself. Use get_license_guide for the wiring code and get_trial_page_url when the user prefers to apply by hand."
+        ]
+        : []),
+      ...(withGeneratorTools
+        ? [
+          "",
+          "Test images:",
+          "- To measure an SDK's read rate, accuracy or speed, call generate_test_images (barcodes, QR codes) or generate_mrz_test_images (passports, ID cards, visas). Both are seeded: the same seed and settings reproduce the same test cases, so versions and settings can be compared on identical input.",
+          "- Each run writes the PNGs and an annotations.json with the expected decode results and corner quads. Call describe_test_image_generators first to see valid symbologies, presets and degradation rows."
+        ]
+        : []),
       ...(linksOnly
         ? ["", "This connection serves links only: code blocks and sample file contents are omitted. When the user asks for code, a sample, or a demo, share the sample's GitHub source link (Source/source_url in tool output) and a documentation link."]
         : [])
@@ -234,6 +254,17 @@ export function createMcpServerInstance({ pkgVersion, resourceIndexApi, ragApi, 
     getSampleSuggestions,
     linksOnly
   });
+
+  // Provisioning and file-writing tools come last: they are the only tools
+  // that reach outside this process, and both can be switched off per
+  // deployment (MCP_LICENSE_TOOLS / MCP_TEST_IMAGE_TOOLS).
+  if (withLicenseTools) {
+    registerLicenseTools({ server });
+  }
+
+  if (withGeneratorTools) {
+    registerGeneratorTools({ server });
+  }
 
   registerResourceHandlers({
     server,
