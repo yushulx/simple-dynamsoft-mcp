@@ -8,8 +8,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "barcode-reader-docs-js",
-      "commit": "ae6efd57e189218cfebcb734e34ead8224d9a9a5",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-js/zip/ae6efd57e189218cfebcb734e34ead8224d9a9a5"
+      "commit": "12057ef56dc1b69fc0318037aec9ad5e47790503",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-js/zip/12057ef56dc1b69fc0318037aec9ad5e47790503"
     },
     {
       "name": "data/documentation/barcode-reader-docs-mobile",
@@ -138,8 +138,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "web-twain-codelab",
-      "commit": "4ff6614b47959055b61fe4b8016a691a7cd85216",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/web-twain-codelab/zip/4ff6614b47959055b61fe4b8016a691a7cd85216"
+      "commit": "7c42deeb5e66c8b1e1474b456c759af4939b4102",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/web-twain-codelab/zip/7c42deeb5e66c8b1e1474b456c759af4939b4102"
     },
     {
       "name": "data/samples/dynamsoft-barcode-reader",
