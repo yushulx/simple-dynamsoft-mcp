@@ -87,15 +87,16 @@ test("output_dir cannot escape the allowed root", () => {
   }
 });
 
-test("the three generator tools are registered with write-aware annotations", (t) => {
+test("the four generator tools are registered with write-aware annotations", (t) => {
   const registered = withGeneratorTools(t);
   assert.deepEqual([...registered.keys()].sort(), [
     "describe_test_image_generators",
+    "generate_id_card_test_images",
     "generate_mrz_test_images",
     "generate_test_images"
   ]);
 
-  for (const name of ["generate_test_images", "generate_mrz_test_images"]) {
+  for (const name of ["generate_test_images", "generate_mrz_test_images", "generate_id_card_test_images"]) {
     const annotations = registered.get(name).def.annotations;
     assert.equal(annotations.readOnlyHint, false, `${name} writes files`);
     assert.equal(annotations.destructiveHint, false);

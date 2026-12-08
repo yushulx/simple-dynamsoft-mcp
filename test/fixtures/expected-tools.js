@@ -26,6 +26,7 @@ const LICENSE_TOOLS = [
 
 const GENERATOR_TOOLS = [
   "generate_test_images",
+  "generate_id_card_test_images",
   "generate_mrz_test_images",
   "describe_test_image_generators"
 ];
@@ -64,6 +65,7 @@ const ANNOTATIONS = new Map([
   ["get_trial_page_url", READ_ONLY],
   ["generate_test_images", WRITES_FILES],
   ["generate_mrz_test_images", WRITES_FILES],
+  ["generate_id_card_test_images", WRITES_FILES],
   ["describe_test_image_generators", READ_ONLY]
 ]);
 

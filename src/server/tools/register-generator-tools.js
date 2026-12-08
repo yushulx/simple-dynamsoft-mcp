@@ -143,6 +143,64 @@ function summarizeMrz(dataset, written) {
   };
 }
 
+function summarizeIdCard(result, written) {
+  const { dataset, record, built, layout } = result;
+  const { annotation, spec } = dataset;
+  return {
+    kind: "id-card",
+    standard: "aamva",
+    format: annotation.format,
+    preset: spec.preset,
+    seed: spec.seed,
+    seedHash: dataset.seedHash,
+    jurisdiction: {
+      code: record.jurisdiction.code,
+      name: record.jurisdiction.name,
+      iin: record.jurisdiction.iin,
+      country: record.jurisdiction.country
+    },
+    cardType: record.cardType,
+    aamvaVersion: layout.header.aamvaVersion,
+    jurisdictionVersion: layout.header.jurisdictionVersion,
+    payloadBytes: built.payload.length,
+    header: layout.header,
+    subfiles: layout.subfiles,
+    images: annotation.total_images,
+    directory: written.directory,
+    annotationPath: written.annotationPath,
+    files: written.files,
+    /* Every element with the byte offset a decoder should find it at, plus the
+       value the generator wrote. That is the whole point: a field that decodes
+       one character off is not a formatting complaint, it is a wrong record. */
+    elements: layout.elements,
+    document: {
+      licenseNumber: record.licenseNumber,
+      familyName: record.lastName,
+      givenName: record.firstName,
+      middleName: record.middleName,
+      birthDate: built.elements.find(([code]) => code === "DBB")[1],
+      issueDate: built.elements.find(([code]) => code === "DBD")[1],
+      expiryDate: built.elements.find(([code]) => code === "DBA")[1],
+      sex: record.sexCode,
+      height: record.height,
+      weight: record.weight,
+      eyeColor: record.eyeColor,
+      hairColor: record.hairColor,
+      street: record.street,
+      city: record.city,
+      jurisdiction: record.jurisdiction.code,
+      postal: record.postal,
+      documentDiscriminator: record.documentDiscriminator,
+      country: record.jurisdiction.country
+    },
+    expected: annotation.images.map((image) => ({
+      file: image.file,
+      degradations: image.degradations,
+      barcodes: image.barcodes.map((barcode) => ({ text: barcode.text, format: barcode.format }))
+    }))
+  };
+}
+
 const BARCODE_SYMBOLOGIES = [
   "qrcode", "pdf417", "datamatrix", "azteccode", "maxicode", "dotcode",
   "ean13", "code128", "code39", "interleaved2of5", "msi", "pharmacode", "rationalizedCodabar"
@@ -218,6 +276,74 @@ export function registerGeneratorTools({ server }) {
         const summary = summarizeBarcode(dataset, written);
         const content = [{ type: "text", text: JSON.stringify(summary, null, 2) }];
         if (inline) content.push(...inlineImages(dataset.samples));
+        return { content };
+      } catch (error) {
+        return errorResult(error);
+      }
+    }
+  );
+
+  server.registerTool(
+    "generate_id_card_test_images",
+    {
+      title: "Generate AAMVA driver licence and ID test images with ground truth",
+      description: [
+        "Render a seeded, reproducible set of AAMVA-compliant driver licence (DL) or ID card images plus an annotations.json holding the expected PDF417 payload.",
+        "",
+        "WHEN TO USE:",
+        "- The user wants to test an AAMVA DL/ID parser, or a barcode scanner reading a driver licence.",
+        "- The user needs a known identity behind the barcode: field values, element offsets and the subfile geometry.",
+        "- The user wants a regression baseline for licence parsing (same seed = same person and same degradations).",
+        "",
+        "WHEN NOT TO USE:",
+        "- For passports, ID cards with an MRZ band and visas — use generate_mrz_test_images.",
+        "- For plain barcodes and QR codes — use generate_test_images.",
+        "- For documentation or sample code — use search, get_quickstart or list_samples.",
+        "",
+        "PARAMETERS:",
+        "- jurisdiction: two-letter code from the AAMVA jurisdiction table (US states, Canadian provinces, Mexican states). Default CA. An unknown code is an error, not a fallback.",
+        "- card_type: DL or ID. Default DL. It also becomes the subfile type in the header.",
+        "- aamva_version: 2-digit standard version, e.g. 10. Default 10.",
+        "- jurisdiction_version: 2-digit jurisdiction extension version. Default 10.",
+        "- preset: clean, easy, medium, hard, mixed. Default mixed.",
+        "- seed: any text; the same seed reproduces the same identity, licence number and degradation values. Default 'codepool'.",
+        "- samples: 1-60 images of the same document. Default 1.",
+        "- degradations: per-row [min, max] overrides on top of the preset. Rows: module, frame, rotate, tilt, persp, crop, blur, motion, contrast, jpeg, noise, light, glare, occlusion, scale.",
+        "- difficulty: scale every range from its undamaged end by one per-image factor.",
+        "- output_dir: directory for the PNGs and annotations.json. Defaults to a new run directory under the allowed root.",
+        "- inline: also return up to 2 images as image content. Default false.",
+        "",
+        "RETURNS: the output directory, the annotations.json path, a file list, the parsed header (IIN, AAMVA version, jurisdiction version, subfile count), the subfile designators with their byte offsets, every data element with its offset, the decoded document fields, and per image the applied degradations plus the expected barcode text. annotations.json follows the barcode-benchmark/1.0 schema.",
+        "",
+        "RELATED TOOLS: generate_mrz_test_images (passport and ID documents), generate_test_images (barcode images), get_quickstart (SDK starter code)."
+      ].join("\n"),
+      inputSchema: {
+        jurisdiction: z.string().min(2).max(2).optional().describe("Two-letter AAMVA jurisdiction code. Default CA."),
+        card_type: z.enum(["DL", "ID"]).optional().describe("Driver licence or ID card. Default DL."),
+        aamva_version: z.string().regex(/^\d{2}$/).optional().describe("2-digit AAMVA version, e.g. 10. Default 10."),
+        jurisdiction_version: z.string().regex(/^\d{2}$/).optional().describe("2-digit jurisdiction version. Default 10."),
+        preset: z.enum(["clean", "easy", "medium", "hard", "mixed"]).optional().describe("Degradation preset. Default mixed."),
+        seed: z.string().optional().describe("Seed text; the same seed reproduces the same identity and test cases."),
+        samples: z.number().int().min(1).max(60).optional().describe("Number of images, 1-60. Default 1."),
+        degradations: DEGRADATION_RANGES,
+        difficulty: z.boolean().optional().describe("Scale all ranges by a per-image difficulty factor."),
+        output_dir: z.string().optional().describe("Output directory, relative to the allowed root."),
+        inline: z.boolean().optional().describe("Also return up to 2 images as image content.")
+      },
+      annotations: WRITE_ANNOTATIONS
+    },
+    async ({ jurisdiction, card_type: cardType, aamva_version: aamvaVersion, jurisdiction_version: jurisdictionVersion, preset, seed, samples, degradations, difficulty, output_dir: outputDir, inline }) => {
+      try {
+        const directory = resolveOutputDir(outputDir);
+        const { generateIdCardDataset } = await import("../../generators/id/aamva.js");
+        const result = await generateIdCardDataset({
+          jurisdiction, cardType, aamvaVersion, jurisdictionVersion,
+          preset, seed, samples, degradations, difficulty
+        });
+        const written = { ...writeDataset(directory, result.dataset), directory };
+        const summary = summarizeIdCard(result, written);
+        const content = [{ type: "text", text: JSON.stringify(summary, null, 2) }];
+        if (inline) content.push(...inlineImages(result.dataset.samples));
         return { content };
       } catch (error) {
         return errorResult(error);
