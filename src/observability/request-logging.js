@@ -9,6 +9,22 @@ const LOGGED_METHODS = new Map([
   ["resources/read", "resource_read"]
 ]);
 
+// Tools whose answer is a set of results. A call that returns none is the
+// signal the eval and synonym work runs on, so it is derived here rather than
+// per handler: the request log already carries the full response, and a
+// dedicated flag keeps it queryable without parsing bodies.
+const RETRIEVAL_TOOLS = new Set(["search", "list_samples"]);
+
+function countResultLinks(result) {
+  const content = result?.content;
+  if (!Array.isArray(content)) return undefined;
+  let count = 0;
+  for (const item of content) {
+    if (item?.type === "resource_link") count += 1;
+  }
+  return count;
+}
+
 // Detailed entries go to disk, so arguments/responses are kept whole unless
 // MCP_LOG_MAX_FIELD_CHARS sets a cap.
 const DEFAULT_MAX_FIELD_CHARS = 0;
@@ -165,6 +181,8 @@ function attachRequestLogging(transport, context = {}, {
     const isToolCall = request.event === "tool_call";
     const rpcError = message.error;
     const level = rpcError || sendError ? "warn" : "info";
+    const resultLinks = rpcError ? undefined : countResultLinks(message.result);
+    const isRetrievalCall = isToolCall && RETRIEVAL_TOOLS.has(params.name);
     const summary = {
       ...context,
       request_id: capScalar(message.id),
@@ -172,6 +190,11 @@ function attachRequestLogging(transport, context = {}, {
       uri: isToolCall ? undefined : capScalar(params.uri),
       duration_ms: durationMs,
       is_error: Boolean(rpcError) || message.result?.isError === true,
+      result_links: resultLinks,
+      // Only a retrieval call that answered with nothing counts: an error is
+      // already flagged, and "no exact results but related samples" still
+      // returns links, so it is degraded rather than empty.
+      zero_results: !rpcError && isRetrievalCall && resultLinks === 0 ? true : undefined,
       error: rpcError ? { code: rpcError.code, message: capScalar(rpcError.message) } : undefined,
       send_failed: sendError ? true : undefined,
       send_error: sendError ? capScalar(sendError instanceof Error ? sendError.message : String(sendError)) : undefined

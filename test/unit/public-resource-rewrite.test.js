@@ -246,8 +246,19 @@ test("buildIndexData folds DBR python entries into server and preserves web fram
   assert.deepEqual(indexData.products.dbr.editions.web.platforms, ["js", "react", "vue", "web"]);
 });
 
-test("discoverMrzWebSamples ignores nested asset folders and route index pages", () => {
+/* These two read the bundled sample repositories. Without a data checkout the
+   discovery returns empty categories, which would fail on the shape rather than
+   on the behaviour under test, so they skip instead. */
+function skipWithoutSampleData(t, samples) {
+  const hasData = Object.values(samples).some((value) => Array.isArray(value) && value.length > 0);
+  if (hasData) return false;
+  t.skip("bundled sample data is not checked out");
+  return true;
+}
+
+test("discoverMrzWebSamples ignores nested asset folders and route index pages", (t) => {
   const samples = discoverMrzWebSamples();
+  if (skipWithoutSampleData(t, samples)) return;
 
   assert.deepEqual(samples.root, ["demo", "hello-world"]);
   assert.deepEqual(samples.frameworks, ["angular", "react-hooks", "vue"]);
@@ -258,8 +269,9 @@ test("discoverMrzWebSamples ignores nested asset folders and route index pages",
   assert.ok(!Object.values(samples).flat().includes("index"));
 });
 
-test("discoverMdsWebSamples ignores nested asset folders and route index pages", () => {
+test("discoverMdsWebSamples ignores nested asset folders and route index pages", (t) => {
   const samples = discoverMdsWebSamples();
+  if (skipWithoutSampleData(t, samples)) return;
 
   assert.deepEqual(samples.root, ["demo"]);
   assert.deepEqual(samples.frameworks, ["angular", "react-hooks", "vue"]);
@@ -410,4 +422,69 @@ test("buildResourceIndex does not reclassify dcv web docs into public mrz or mds
   );
 
   assert.deepEqual(publicWebDocs, []);
+});
+
+test("DCV mobile document-scan resources are dropped, never reclassified to MDS", () => {
+  const entries = [];
+
+  buildResourceIndex(createBuilderArgs((entry) => entries.push(entry), {
+    dcvMobileDocs: [
+      {
+        title: "Document scanner workflow - Capture Vision Android Edition",
+        breadcrumb: "Capture Vision mobile documentation",
+        content: "Document normalization and auto-capture guide",
+        platform: "android",
+        edition: "mobile"
+      }
+    ]
+  }));
+
+  const publicMobileDocs = entries.filter((entry) => entry.type === "doc" && entry.edition === "mobile");
+  assert.deepEqual(publicMobileDocs, [], "no mobile edition may be advertised that no tool can serve");
+});
+
+test("DCV server scenario samples are dropped but signposted in get_index", () => {
+  const entries = [];
+
+  buildResourceIndex(createBuilderArgs((entry) => entries.push(entry), {
+    getDcvServerPlatforms: () => ["python"],
+    discoverDcvServerSamples: () => ["driver_license_scanner", "gs1_ai_scanner", "mrz_scanner"],
+    getDcvServerSampleContent: async () => ({ text: "print(1)", mimeType: "text/x-python" })
+  }));
+
+  const serverSamples = entries.filter((entry) => entry.type === "sample" && entry.edition === "server");
+  assert.deepEqual(serverSamples, [], "server scenario samples stay out of the index");
+
+  const indexData = buildIndexData({
+    LATEST_VERSIONS: TEST_LATEST_VERSIONS,
+    LATEST_MAJOR: TEST_LATEST_MAJOR,
+    resourceIndex: [
+      { type: "doc", product: "dbr", edition: "web", platform: "web", version: TEST_LATEST_VERSIONS.dbr.web }
+    ]
+  });
+
+  const [notIndexed] = indexData.productSelection.notIndexed;
+  assert.match(notIndexed.scope, /server scenario samples/i);
+  assert.match(notIndexed.why, /not searchable/i);
+  assert.deepEqual(notIndexed.upstream.map((entry) => entry.platform), ["python", "nodejs", "dotnet", "java", "cpp"]);
+  for (const entry of notIndexed.upstream) {
+    assert.match(entry.url, /^https:\/\/github\.com\/Dynamsoft\/capture-vision-[a-z-]+-samples$/);
+  }
+});
+
+test("the MRZ offering says mobile documentation exists instead of implying no mobile support", () => {
+  const indexData = buildIndexData({
+    LATEST_VERSIONS: TEST_LATEST_VERSIONS,
+    LATEST_MAJOR: TEST_LATEST_MAJOR,
+    resourceIndex: [
+      { type: "doc", product: "mrz", edition: "web", platform: "web", version: TEST_LATEST_VERSIONS.mrz.web }
+    ]
+  });
+
+  const whenToUse = indexData.productSelection.offerings.mrz.whenToUse.join("\n");
+  assert.match(whenToUse, /native mobile MRZ SDK exists/i);
+  assert.match(whenToUse, /doc:\/\/mrz\/mobile\//);
+  assert.match(whenToUse, /do not tell a user that mobile MRZ is unsupported/i);
+  // The compact index still lists the web edition only.
+  assert.equal(indexData.products.mrz.editions.mobile, undefined);
 });

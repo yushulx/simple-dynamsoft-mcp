@@ -83,6 +83,8 @@ test("stderr gets a summary while the file gets arguments, full response, and co
     tool: "search",
     duration_ms: 42,
     is_error: false,
+    result_links: 0,
+    zero_results: true,
     response_chars: JSON.stringify(response.result).length
   }, "stderr carries requester info but not arguments or response bodies");
 
@@ -129,6 +131,57 @@ test("flags tool results with isError and JSON-RPC errors for resources/read", a
   assert.equal(resourceDetail.arguments, undefined);
   assert.equal(resourceDetail.response, undefined);
   assert.deepEqual(resourceDetail.error, { code: -32603, message: "Resource not found" });
+});
+
+test("derives result_links and flags a retrieval call that answered with nothing", async (t) => {
+  const readLogs = captureLogs(t);
+  const file = createFakeFile();
+  const transport = createFakeTransport();
+  attachRequestLogging(transport, { transport: "stdio" }, { env: {}, file });
+
+  // search with hits
+  transport.onmessage({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search", arguments: { query: "barcode" } } });
+  await transport.send({
+    jsonrpc: "2.0",
+    id: 1,
+    result: {
+      content: [
+        { type: "text", text: "Found 2 results" },
+        { type: "resource_link", uri: "doc://dbr/web/web/10/x", name: "x" },
+        { type: "resource_link", uri: "sample://dbr/web/web/10/y", name: "y" }
+      ]
+    }
+  });
+
+  // search with nothing
+  transport.onmessage({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "search", arguments: { query: "zzz" } } });
+  await transport.send({ jsonrpc: "2.0", id: 2, result: { content: [{ type: "text", text: "No results for \"zzz\"." }] } });
+
+  // a non-retrieval tool with no links must not be reported as a zero-result query
+  transport.onmessage({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "get_index", arguments: {} } });
+  await transport.send({ jsonrpc: "2.0", id: 3, result: { content: [{ type: "text", text: "{}" }] } });
+
+  // a failed retrieval call is an error, not a zero-result query
+  transport.onmessage({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "list_samples", arguments: { product: "dbr" } } });
+  await transport.send({ jsonrpc: "2.0", id: 4, error: { code: -32602, message: "Invalid params" } });
+
+  const [withHits, empty, nonRetrieval, failed] = readLogs();
+  assert.equal(withHits.result_links, 2);
+  assert.equal(withHits.zero_results, undefined);
+
+  assert.equal(empty.result_links, 0);
+  assert.equal(empty.zero_results, true);
+
+  assert.equal(nonRetrieval.result_links, 0);
+  assert.equal(nonRetrieval.zero_results, undefined);
+
+  assert.equal(failed.result_links, undefined);
+  assert.equal(failed.zero_results, undefined);
+  assert.equal(failed.is_error, true);
+
+  // The detailed log carries the same derived fields.
+  assert.equal(file.entries[1].zero_results, true);
+  assert.equal(file.entries[1].result_links, 0);
 });
 
 test("does not log other methods, notifications, or unmatched responses", async (t) => {

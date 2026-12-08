@@ -11,7 +11,12 @@ import {
 } from "../public-offerings.js";
 
 const MRZ_MATCHER = /(?:\bmrz\b|machine[-\s]?readable[-\s]?zone|passport)/i;
-const MDS_MATCHER = /(?:document[-\s]scan|document scanner|document scanning|document normalizer|document normalization|normaliz|auto[-\s]?capture|crop|cropping|deskew)/i;
+/* Only MRZ is reclassified out of the DCV resources. There is deliberately no
+   matcher for MDS: this server serves MDS as web/JavaScript only, so mapping
+   DCV mobile document-scan resources onto it would advertise a mobile edition
+   that no tool here can serve, and every such entry would become a dead end.
+   DCV mobile document-scan resources are therefore dropped, like the DCV
+   server ones — see productSelection.notIndexed for the signpost. */
 const WEB_FRAMEWORK_PLATFORMS = new Set(["react", "vue", "angular", "next", "nuxt", "svelte", "blazor", "capacitor", "electron", "es6", "native-ts", "pwa", "requirejs", "webview"]);
 
 function normalizeFrameworkTag(tag) {
@@ -248,7 +253,6 @@ function rewritePublicTitle(title, publicProduct) {
     .replace(/\bDCV\b\s*/gi, "")
     .trim();
   if (publicProduct === "mrz") return base.replace(/sample:/i, "MRZ sample:");
-  if (publicProduct === "mds") return base.replace(/sample:/i, "MDS sample:");
   return base;
 }
 
@@ -269,17 +273,6 @@ function rewritePublicSummary(summary, publicProduct) {
       .replace(/^mobile documentation/i, "MRZ mobile documentation")
       .replace(/^server\/desktop documentation/i, "MRZ server/desktop documentation")
       .replace(/^core documentation/i, "MRZ core documentation");
-  }
-  if (publicProduct === "mds") {
-    return withoutBrand.replace(/^python sample/i, "MDS python sample")
-      .replace(/^cpp sample/i, "MDS cpp sample")
-      .replace(/^dotnet sample/i, "MDS dotnet sample")
-      .replace(/^java sample/i, "MDS java sample")
-      .replace(/^mobile ([a-z-]+) sample/i, "MDS mobile $1 sample")
-      .replace(/^web documentation/i, "MDS web documentation")
-      .replace(/^mobile documentation/i, "MDS mobile documentation")
-      .replace(/^server\/desktop documentation/i, "MDS server/desktop documentation")
-      .replace(/^core documentation/i, "MDS core documentation");
   }
   return withoutBrand;
 }
@@ -563,6 +556,26 @@ function buildIndexData({
         guideUri: PRODUCT_SELECTION_GUIDE_URI,
         publicOfferings: [...PUBLIC_OFFERING_PRODUCTS],
         capabilities: { ...CAPABILITY_FACTS },
+        /* Scopes that ship in the bundled data but are deliberately not indexed.
+           toPublicEntry drops every DCV entry it cannot map onto a public
+           product, so without this an agent that looks for server-side
+           driver-license, GS1 AI, MRZ or VIN scenario samples concludes they do
+           not exist. They cannot be searched, listed or fetched here; the
+           upstream repositories are the only way in. */
+        notIndexed: [
+          {
+            scope: "Capture Vision server scenario samples",
+            what: "Server/desktop samples for driver-license parsing, GS1 AI parsing, MRZ scanning and VIN scanning.",
+            why: "This server indexes the public product editions only, so these samples are not searchable, listable or fetchable through any tool here.",
+            upstream: [
+              { platform: "python", url: "https://github.com/Dynamsoft/capture-vision-python-samples" },
+              { platform: "nodejs", url: "https://github.com/Dynamsoft/capture-vision-nodejs-samples" },
+              { platform: "dotnet", url: "https://github.com/Dynamsoft/capture-vision-dotnet-samples" },
+              { platform: "java", url: "https://github.com/Dynamsoft/capture-vision-java-samples" },
+              { platform: "cpp", url: "https://github.com/Dynamsoft/capture-vision-cpp-samples" }
+            ]
+          }
+        ],
         offerings: {
           dwt: {
             name: "Dynamic Web TWAIN",
@@ -597,7 +610,10 @@ function buildIndexData({
             abbreviation: "MRZ",
             webOnly: true,
             platforms: ["js"],
-            whenToUse: ["Passport and machine-readable-zone workflows. Served here as web/JavaScript only; mobile/server scopes return official reference links."],
+            whenToUse: [
+              "Passport and machine-readable-zone workflows. Served here as web/JavaScript only; mobile/server scopes return official reference links.",
+              "A native mobile MRZ SDK exists, and its documentation is indexed and readable under doc://mrz/mobile/... (versioned by the Capture Vision major). Do not tell a user that mobile MRZ is unsupported: only the samples and the quickstart are web-only here."
+            ],
             docsUrl: PUBLIC_DOCS_URLS.mrz
           },
           mds: {
