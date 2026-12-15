@@ -118,8 +118,8 @@
       "branch": "master",
       "owner": "dynamsoft-docs",
       "repo": "web-twain-docs",
-      "commit": "abfde7c9f02640f39f538067f7c4e42e4526b0af",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/web-twain-docs/zip/abfde7c9f02640f39f538067f7c4e42e4526b0af"
+      "commit": "a04536eab7567da5fddefe0226b9e6ed24d77976",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/web-twain-docs/zip/a04536eab7567da5fddefe0226b9e6ed24d77976"
     },
     {
       "name": "data/samples/document-scanner-javascript-samples",
@@ -298,8 +298,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "capture-vision-nodejs-samples",
-      "commit": "11736e62e19b84f21db6075ada7798a6d692051a",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-nodejs-samples/zip/11736e62e19b84f21db6075ada7798a6d692051a"
+      "commit": "7f698c355c648410e298eb4268921c849fb841bc",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-nodejs-samples/zip/7f698c355c648410e298eb4268921c849fb841bc"
     },
     {
       "name": "data/samples/dynamsoft-capture-vision-python",
