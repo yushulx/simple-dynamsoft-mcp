@@ -8,8 +8,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "barcode-reader-docs-js",
-      "commit": "12057ef56dc1b69fc0318037aec9ad5e47790503",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-js/zip/12057ef56dc1b69fc0318037aec9ad5e47790503"
+      "commit": "f744d92ef5de31bbacda0828b276bbfd5f45c13e",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-js/zip/f744d92ef5de31bbacda0828b276bbfd5f45c13e"
     },
     {
       "name": "data/documentation/barcode-reader-docs-mobile",
@@ -98,8 +98,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "document-viewer-docs",
-      "commit": "ce903c61a4b40cd3dd5726c6550a7df3067d3a3c",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/document-viewer-docs/zip/ce903c61a4b40cd3dd5726c6550a7df3067d3a3c"
+      "commit": "ebadfea0aeb20ea71388a259b026d52216982584",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/document-viewer-docs/zip/ebadfea0aeb20ea71388a259b026d52216982584"
     },
     {
       "name": "data/documentation/mrz-scanner-docs-js",
@@ -338,8 +338,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "document-viewer-samples",
-      "commit": "84fbb0ce71aa4d327aeeb39dab57cab92c43cd9d",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/document-viewer-samples/zip/84fbb0ce71aa4d327aeeb39dab57cab92c43cd9d"
+      "commit": "6ac5714080006422e733b81961b6d72489ab9e00",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/document-viewer-samples/zip/6ac5714080006422e733b81961b6d72489ab9e00"
     },
     {
       "name": "data/samples/mrz-scanner-javascript",
