@@ -18,8 +18,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "barcode-reader-docs-mobile",
-      "commit": "7bbc173bc73afe6474c3eb9b15cf33f9b66f9e05",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-mobile/zip/7bbc173bc73afe6474c3eb9b15cf33f9b66f9e05"
+      "commit": "916e4952fc7195866ca3cc504a3c88cb9be8ff8f",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-mobile/zip/916e4952fc7195866ca3cc504a3c88cb9be8ff8f"
     },
     {
       "name": "data/documentation/barcode-reader-docs-server",
@@ -28,8 +28,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "barcode-reader-docs-server",
-      "commit": "31ddf6c43396bfaad4ded41f4ace00260b00dfd6",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-server/zip/31ddf6c43396bfaad4ded41f4ace00260b00dfd6"
+      "commit": "c3dca299f86cf457d10190d690feb62ab5c2d036",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/barcode-reader-docs-server/zip/c3dca299f86cf457d10190d690feb62ab5c2d036"
     },
     {
       "name": "data/documentation/batch-barcode-scanner-docs",
@@ -48,8 +48,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "capture-vision-docs",
-      "commit": "c73a1ef02725df053108266c5bb24e88063d4275",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs/zip/c73a1ef02725df053108266c5bb24e88063d4275"
+      "commit": "cdc146d4e9eeee0c3df22b0d7a250886f7495466",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs/zip/cdc146d4e9eeee0c3df22b0d7a250886f7495466"
     },
     {
       "name": "data/documentation/capture-vision-docs-js",
@@ -68,8 +68,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "capture-vision-docs-mobile",
-      "commit": "cdc488f589e4327d256407c76d5a90d143262a8c",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs-mobile/zip/cdc488f589e4327d256407c76d5a90d143262a8c"
+      "commit": "4533871d6aa6c6f6779399a19ffe885cbc9f202a",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs-mobile/zip/4533871d6aa6c6f6779399a19ffe885cbc9f202a"
     },
     {
       "name": "data/documentation/capture-vision-docs-server",
@@ -78,8 +78,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "capture-vision-docs-server",
-      "commit": "65ea00c4d0f98d2dd853f28756868ba4f0d1b5bd",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs-server/zip/65ea00c4d0f98d2dd853f28756868ba4f0d1b5bd"
+      "commit": "4c7b51e8ce82e575e4d2698b3f75a8e831f8915f",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/capture-vision-docs-server/zip/4c7b51e8ce82e575e4d2698b3f75a8e831f8915f"
     },
     {
       "name": "data/documentation/document-scanner-javascript",
@@ -178,8 +178,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "barcode-reader-flutter-samples",
-      "commit": "dd1370ac14c5003ea26e26f573bddd62a0fd6bac",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-flutter-samples/zip/dd1370ac14c5003ea26e26f573bddd62a0fd6bac"
+      "commit": "cb8583e90c01274c1838beab33da37cd4999d8a3",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-flutter-samples/zip/cb8583e90c01274c1838beab33da37cd4999d8a3"
     },
     {
       "name": "data/samples/dynamsoft-barcode-reader-java",
@@ -198,8 +198,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "barcode-reader-maui-samples",
-      "commit": "1f830c623789348846dc00fb6b3b8ea0ed4a845c",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-maui-samples/zip/1f830c623789348846dc00fb6b3b8ea0ed4a845c"
+      "commit": "5444d9bcfa157bdd6f84929b0bad501a484de5d8",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-maui-samples/zip/5444d9bcfa157bdd6f84929b0bad501a484de5d8"
     },
     {
       "name": "data/samples/dynamsoft-barcode-reader-mobile",
@@ -208,8 +208,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "barcode-reader-mobile-samples",
-      "commit": "5b8c7a55306c3880c6e88ca13a1fcc94211102f6",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-mobile-samples/zip/5b8c7a55306c3880c6e88ca13a1fcc94211102f6"
+      "commit": "cb8bf6dfbf6725c84b612159b521c5399a672153",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-mobile-samples/zip/cb8bf6dfbf6725c84b612159b521c5399a672153"
     },
     {
       "name": "data/samples/dynamsoft-barcode-reader-python",
@@ -228,8 +228,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "barcode-reader-react-native-samples",
-      "commit": "bdd99d7ccd1b570f2ce9bf746545aecf48475a94",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-react-native-samples/zip/bdd99d7ccd1b570f2ce9bf746545aecf48475a94"
+      "commit": "686806abec4282e897296154a1f06c1f6d78e880",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-react-native-samples/zip/686806abec4282e897296154a1f06c1f6d78e880"
     },
     {
       "name": "data/samples/dynamsoft-capture-vision-c-cpp",
@@ -258,8 +258,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "capture-vision-flutter-samples",
-      "commit": "68ad7e9bf7294fd85b222e170c3657046aced601",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-flutter-samples/zip/68ad7e9bf7294fd85b222e170c3657046aced601"
+      "commit": "9f92a8789fb1921e7d628f4b67af9b551e365885",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-flutter-samples/zip/9f92a8789fb1921e7d628f4b67af9b551e365885"
     },
     {
       "name": "data/samples/dynamsoft-capture-vision-java",
@@ -278,8 +278,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "capture-vision-maui-samples",
-      "commit": "e282aa74bbbf25de91056210484be85376f4e017",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-maui-samples/zip/e282aa74bbbf25de91056210484be85376f4e017"
+      "commit": "69f3fa961530af1070e65def50ab7d611d66245f",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-maui-samples/zip/69f3fa961530af1070e65def50ab7d611d66245f"
     },
     {
       "name": "data/samples/dynamsoft-capture-vision-mobile",
@@ -288,8 +288,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "capture-vision-mobile-samples",
-      "commit": "65e36525da2b30d7c07a9c8cfce4be5cbc2106a9",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-mobile-samples/zip/65e36525da2b30d7c07a9c8cfce4be5cbc2106a9"
+      "commit": "298443ee29f5f05422b72fefbb2055a471fc7cbc",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-mobile-samples/zip/298443ee29f5f05422b72fefbb2055a471fc7cbc"
     },
     {
       "name": "data/samples/dynamsoft-capture-vision-nodejs",
@@ -318,8 +318,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "capture-vision-react-native-samples",
-      "commit": "99347d26acabd2058fd5877e3dee69ecf1f7f357",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-react-native-samples/zip/99347d26acabd2058fd5877e3dee69ecf1f7f357"
+      "commit": "ce7f54bd158a899c15d44e17cd0b18e7614ffc76",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-react-native-samples/zip/ce7f54bd158a899c15d44e17cd0b18e7614ffc76"
     },
     {
       "name": "data/samples/dynamsoft-capture-vision-spm",
@@ -328,8 +328,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "capture-vision-spm",
-      "commit": "4636b0607599958dd2c03623389c152be3982ce4",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-spm/zip/4636b0607599958dd2c03623389c152be3982ce4"
+      "commit": "63ae7f16538e5ea2c005c43419b36fd5b6a6cabc",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/capture-vision-spm/zip/63ae7f16538e5ea2c005c43419b36fd5b6a6cabc"
     },
     {
       "name": "data/samples/dynamsoft-document-viewer",
