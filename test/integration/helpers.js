@@ -326,7 +326,7 @@ async function runCoreAssertions(client, { requestTimeoutMs = 60000, env = proce
   const docSearch = await client.callTool(
     {
       name: "search",
-      arguments: { query: "getting started", product: "dwt", type: "doc", limit: 3 }
+      arguments: { query: "select a scanner source", product: "dwt", type: "doc", limit: 3 }
     },
     undefined,
     requestOptions
@@ -348,7 +348,7 @@ async function runCoreAssertions(client, { requestTimeoutMs = 60000, env = proce
   const linksOnly = await client.callTool(
     {
       name: "search",
-      arguments: { query: "getting started", product: "dwt", type: "doc", limit: 3, content: "none" }
+      arguments: { query: "select a scanner source", product: "dwt", type: "doc", limit: 3, content: "none" }
     },
     undefined,
     requestOptions
