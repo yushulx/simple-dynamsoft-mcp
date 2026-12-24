@@ -215,6 +215,11 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
               value: '/mnt/mcp-cache/bootstrap/tmp'
             }
             {
+              // Shared public endpoint: a remote caller must not reach a license key or a browser on the host.
+              name: 'MCP_LICENSE_TOOLS'
+              value: 'off'
+            }
+            {
               name: 'MCP_LOG_LEVEL'
               value: 'info'
             }

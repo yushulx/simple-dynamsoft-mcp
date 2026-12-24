@@ -35,6 +35,8 @@ Create `.env` in repo root:
 ```dotenv
 GEMINI_API_KEY=your_key_here
 MCP_LOG_LEVEL=info
+# Keep license tools off when others can reach this server
+MCP_LICENSE_TOOLS=off
 ```
 
 Default behavior:
