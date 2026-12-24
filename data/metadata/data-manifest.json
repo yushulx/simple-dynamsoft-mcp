@@ -118,8 +118,8 @@
       "branch": "master",
       "owner": "dynamsoft-docs",
       "repo": "web-twain-docs",
-      "commit": "b0c1805173663022fd35f5799b11dc13b1715b76",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/web-twain-docs/zip/b0c1805173663022fd35f5799b11dc13b1715b76"
+      "commit": "a405c3d6da03c97f778832c652a6c9f368dd4c1f",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/web-twain-docs/zip/a405c3d6da03c97f778832c652a6c9f368dd4c1f"
     },
     {
       "name": "data/samples/document-scanner-javascript-samples",
