@@ -228,15 +228,21 @@ function wordTokens(text) {
   return tokens;
 }
 
-// True when the passage contains a query content word (compared by stem, with
+// The heading path chunkMarkdown puts on a chunk's first line. Bodies have no
+// line breaks, so a chunk without one has no separate heading path.
+function passageHeadingPath(passage) {
+  const end = String(passage || "").indexOf("\n");
+  return end === -1 ? "" : passage.slice(0, end);
+}
+
+// How many different query content words the passage contains (compared by stem, with
 // the query's synonym expansion). Semantic scores include the page title,
 // summary, and tags, so the best chunk of a header-driven hit can be an
 // unrelated or near-empty section; such chunks are not shown as passages.
-function passageMatchesQuery(passage, terms) {
+function countQueryWords(passage, terms) {
   const queryWords = expandQueryTokens(wordTokens(terms.join(" ")).filter((word) => !PASSAGE_STOPWORDS.has(word)));
-  if (queryWords.length === 0) return false;
   const wanted = new Set(queryWords.map(stemToken));
-  return wordTokens(passage).some((word) => wanted.has(stemToken(word)));
+  return new Set(wordTokens(passage).map(stemToken).filter((word) => wanted.has(word))).size;
 }
 
 // Short snippet plus the full matched passage (capped) for one search hit.
@@ -245,10 +251,14 @@ function passageMatchesQuery(passage, terms) {
 // or is omitted, so an unrelated section is never shown as evidence.
 function buildMatchFields(passage, terms, fallbackSnippet = "") {
   const fields = {};
-  const matched = Boolean(passage) && passageMatchesQuery(passage, terms);
+  const matched = Boolean(passage) && countQueryWords(passage, terms) > 0;
   const snippet = extractSnippet(matched ? passage : fallbackSnippet, terms);
   if (snippet) fields.matchedSnippet = snippet;
-  if (matched) fields.matchedPassage = extractSnippet(passage, terms, PASSAGE_MAX_CHARS);
+  if (matched) {
+    fields.matchedPassage = extractSnippet(passage, terms, PASSAGE_MAX_CHARS);
+    const section = passageHeadingPath(passage);
+    if (section) fields.matchedSection = section;
+  }
   return fields;
 }
 
@@ -362,6 +372,8 @@ export {
   stemToken,
   extractSnippet,
   buildMatchFields,
+  countQueryWords,
+  passageHeadingPath,
   PASSAGE_MAX_CHARS,
   buildEmbeddingItems,
   buildIndexSignature,

@@ -32,7 +32,7 @@ Use this endpoint directly:
 
 - `https://simple-dynamsoft-mcp.wonderfulwave-69908b91.eastus2.azurecontainerapps.io/mcp`
 
-Clients that cannot relay code to their users (for example a website chat widget) can connect to `/mcp?delivery=links`, or send the header `X-Sample-Delivery: links`. That connection gets documentation and GitHub sample links in place of code: tool results and resources omit code blocks (short install commands are kept as plain lines), `search` returns links without matched snippets or passages, `get_sample_files` returns only the Source link and file list, and `sample://` resources return their Source link. Other connections to the same server are unaffected.
+Clients that cannot relay code to their users (for example a website chat widget) can connect to `/mcp?delivery=links`, or send the header `X-Sample-Delivery: links`. That connection gets documentation and GitHub sample links in place of code: tool results and resources omit code blocks (short install commands are kept as plain lines), `search` returns matched passages with the code removed, `get_sample_files` returns only the Source link and file list, and `sample://` resources return their Source link. Other connections to the same server are unaffected.
 
 ### 2) Local
 
@@ -305,7 +305,7 @@ Documentation and samples:
 
 - `get_index` -- compact product/version/sample index with selection guidance, known capability facts (OCR, VIN, ID documents, batch scanning), and `productSelection.guideUri` pointing to the full product-selection guide
 - `search` -- semantic search across docs and samples (also accepts exact sample IDs); returns `doc://` and `sample://` links plus the matched passage (up to ~1500 chars) of the top 3 results (`content: "none"` returns links and short snippets only). Sample hits include their public GitHub source URL. Without `edition`/`platform`, MRZ and MDS search their web edition, and a DBR query that names exactly one edition (for example "web app" or "Android") searches that edition and says so
-- `read_document` -- read the full text (title, public docs URL, body) of a `doc://` URI returned by `search` or `get_index`
+- `read_document` -- read the full text (title, public docs URL, body) of a `doc://` URI returned by `search` or `get_index`, or only one `section` of it
 - `list_samples` -- browse available samples for a product/edition/platform, each with its `sample://` URI and public GitHub `source_url`
 - `resolve_version` -- resolve current version for a product/edition/platform
 - `get_quickstart` -- opinionated quickstart: picks a sample by scenario, returns its GitHub source link, install instructions, and code

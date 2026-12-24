@@ -31,11 +31,12 @@ function formatSearchPassages(results, count = SEARCH_PASSAGE_COUNT) {
     .filter(({ entry }) => entry.type === "doc" && entry.matchedPassage)
     .map(({ entry, rank }) => {
       const source = entry.url ? `\nSource: ${entry.url}` : "";
-      return `[${rank}] ${entry.title} (${entry.uri})${source}\n${entry.matchedPassage}`;
+      const section = entry.matchedSection ? `\nSection: ${entry.matchedSection}` : "";
+      return `[${rank}] ${entry.title} (${entry.uri})${source}${section}\n${entry.matchedPassage}`;
     });
   if (blocks.length === 0) return "";
   return [
-    `Matched passages from the top ${count} results (call read_document for the full page):`,
+    `Matched passages from the top ${count} results (call read_document for the full page, or with section for the full section):`,
     ...blocks
   ].join("\n\n");
 }

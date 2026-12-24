@@ -42,6 +42,11 @@ test("a fence closes only on a matching marker at least as long, and an unclosed
   assert.equal(stripCodeBlocks(unclosed), ["before", CODE_OMITTED_NOTE].join("\n"));
 });
 
+test("HTML <pre> blocks are replaced; an inline mention of the tag is not", () => {
+  const text = "Run this:</p>\n<pre class=\"x\"><code>Upload() {\n  return 1;\n}</code></pre>\n<p>Done. The `<pre>` tag.";
+  assert.equal(stripCodeBlocks(text), `Run this:</p>\n${CODE_OMITTED_NOTE}\n<p>Done. The \`<pre>\` tag.`);
+});
+
 test("sample resources become their source link; documents lose only their code", () => {
   const sample = toLinksOnlyResource(
     { uri: "sample://dbr/server/dotnet/11/HelloWorld", mimeType: "text/plain", text: "using System;\nclass Program {}" },
@@ -70,7 +75,7 @@ test("short install commands stay as plain lines; long shell scripts are omitted
   assert.equal(stripCodeBlocks(script), CODE_OMITTED_NOTE);
 });
 
-test("links-only search drops excerpts that start inside a code example but keeps every public link", async () => {
+test("links-only search drops an excerpt it cannot rebuild without code but keeps every public link", async () => {
   const { createMcpServerInstance } = await import("../../src/server/create-server.js");
   const resourceIndexApi = await import("../../src/server/resource-index.js");
   // A snippet cut mid-example: code with no fence left to strip.

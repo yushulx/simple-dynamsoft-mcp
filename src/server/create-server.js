@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ensureDataScopesHydrated } from "../data/bootstrap.js";
 import { DELIVERY_LINKS, normalizeDelivery, stripCodeFromToolResult, toLinksOnlyResource } from "./helpers/delivery.js";
+import { withCodeFreeExcerpt } from "./helpers/doc-sections.js";
 import { createScopeHydrator } from "./helpers/server-helpers.js";
 import { registerResourceHandlers } from "./resources/register-resources.js";
 import { createIndexedResourceReader } from "./resources/read-indexed-resource.js";
@@ -69,16 +70,11 @@ export function createMcpServerInstance({ pkgVersion, resourceIndexApi, ragApi, 
     refreshRagIndexes
   } = ragApi;
 
-  // Search excerpts are cut at character offsets, so one can start inside a
-  // fenced example with no fence left to strip. Links-only connections get no
-  // excerpts; titles, summaries, and public links remain.
-  const withoutExcerpts = (entries) => entries.map(({ matchedSnippet, matchedPassage, ...entry }) => entry);
-  const searchResources = linksOnly
-    ? async (...args) => withoutExcerpts(await searchAllResources(...args))
-    : searchAllResources;
-  const getSampleSuggestions = linksOnly
-    ? async (...args) => withoutExcerpts(await suggestAllSamples(...args))
-    : suggestAllSamples;
+  // Links-only connections get excerpts cut from pages whose code was removed
+  // first (see helpers/doc-sections.js).
+  const withoutCode = (search) => async (args) => (await search(args)).map((entry) => withCodeFreeExcerpt(entry, args.query));
+  const searchResources = linksOnly ? withoutCode(searchAllResources) : searchAllResources;
+  const getSampleSuggestions = linksOnly ? withoutCode(suggestAllSamples) : suggestAllSamples;
 
   const ensureScopeHydrated = createScopeHydrator({
     ensureDataScopesHydrated,
@@ -97,7 +93,7 @@ export function createMcpServerInstance({ pkgVersion, resourceIndexApi, ragApi, 
       "How to use it:",
       "- Call get_index first to see valid product/edition/platform combinations before asking the user anything. Its productSelection.capabilities lists known facts (OCR, VIN, ID documents, batch scanning) that take precedence over inference; for other capabilities, search before saying something is not offered.",
       "- To recommend products for a described workflow, call read_document with productSelection.guideUri from get_index and follow that guide.",
-      "- To answer from documentation: call search. When a matched passage in the search response covers the question, answer from it and cite its Source URL. Otherwise call read_document with the exact doc:// uri it returned, base the answer on that text, and cite the public documentation URL it contains. Do not answer from search summaries alone or hand doc:// links to the user.",
+      "- To answer from documentation: call search. When a matched passage in the search response covers the question, answer from it and cite its Source URL. Otherwise call read_document with the exact doc:// uri it returned (pass section to read only one section of a long page), base the answer on that text, and cite the public documentation URL it contains. Do not answer from search summaries alone or hand doc:// links to the user.",
       "- For sample:// results, call get_sample_files with resource_uri to get the complete sample project.",
       "- Only ask the user to disambiguate dimensions that actually vary for the chosen product. Do NOT ask about dimensions that don't apply.",
       "",

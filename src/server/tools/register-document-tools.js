@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { readSection } from "../helpers/doc-sections.js";
+
+// Long pages have hundreds of headings; enough to pick one without flooding the reply.
+const MAX_LISTED_SECTIONS = 80;
 
 function errorResult(text) {
   return { isError: true, content: [{ type: "text", text }] };
@@ -24,14 +28,17 @@ export function registerDocumentTools({ server, readIndexedResource }) {
         "",
         "PARAMETERS:",
         "- uri (required): The exact doc:// URI returned by search (e.g. a resource_link uri) or get_index (productSelection.guideUri).",
+        "- section: Read only this section and its subsections. Pass a Section value from search, or a heading's own text (e.g. 'BackgroundFillColor'). Prefer it on API reference and release notes pages, which can exceed 100,000 characters.",
         "",
-        "RETURNS: The document as markdown text: title, public documentation URL (cite it in answers), and the full article body.",
+        "RETURNS: The document as markdown text: title, public documentation URL (cite it in answers), and the full article body, or only the requested section.",
+        "An unknown or ambiguous section returns isError with the matching or available section names.",
         "On failure (stale or missing URI, unsupported version, unsupported scheme) returns isError with guidance; call search again to get a current URI.",
         "",
         "RELATED TOOLS: search (find doc:// URIs), get_sample_files (read sample:// projects), get_quickstart (starter code)."
       ].join("\n"),
       inputSchema: {
-        uri: z.string().trim().min(1, "uri is required.").describe("Exact doc:// URI returned by search or get_index.")
+        uri: z.string().trim().min(1, "uri is required.").describe("Exact doc:// URI returned by search or get_index."),
+        section: z.string().trim().min(1).optional().describe("Heading or heading path of the one section to read. Omit for the full page.")
       },
       annotations: {
         readOnlyHint: true,
@@ -40,7 +47,7 @@ export function registerDocumentTools({ server, readIndexedResource }) {
         openWorldHint: false
       }
     },
-    async ({ uri }) => {
+    async ({ uri, section }) => {
       const scheme = /^([a-z][a-z0-9+.-]*):\/\//i.exec(uri)?.[1]?.toLowerCase();
       if (scheme === "sample") {
         return errorResult(`read_document only reads doc:// URIs. For sample:// URIs, call get_sample_files with resource_uri="${uri}".`);
@@ -62,7 +69,20 @@ export function registerDocumentTools({ server, readIndexedResource }) {
         return errorResult(`Document ${uri} has no readable text content. Call search again to find an alternative document.`);
       }
 
-      return { content: [{ type: "text", text }] };
+      if (!section) return { content: [{ type: "text", text }] };
+
+      const found = readSection(text, section);
+      if (found.text) return { content: [{ type: "text", text: found.text }] };
+      if (found.candidates.length === 0) {
+        return errorResult(`Document ${uri} has no sections. Call read_document without section to read the full page.`);
+      }
+      const listed = found.candidates.slice(0, MAX_LISTED_SECTIONS);
+      const more = found.candidates.length - listed.length;
+      return errorResult([
+        `No single section matches "${section}" in ${uri}. Call read_document again with one of these:`,
+        ...listed.map((path) => `- ${path}`),
+        ...(more > 0 ? [`(${more} more not listed)`] : [])
+      ].join("\n"));
     }
   );
 }
