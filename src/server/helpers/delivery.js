@@ -18,7 +18,8 @@ const INSTALL_FENCE_MAX_LINES = 3;
 // Replaces fenced code blocks (``` or ~~~, any length, closed or running to
 // the end of the text) with a short note, including fences that search
 // snippets flattened onto one line. Short install blocks are kept as plain
-// lines, and inline `code` spans are kept: they carry identifiers and commands
+// lines, HTML <pre> blocks (used by older FAQ pages) are replaced too, and
+// inline `code` spans are kept: they carry identifiers and commands
 // that a reply can quote safely.
 function stripCodeBlocks(text) {
   if (typeof text !== "string" || !text) return text;
@@ -45,7 +46,8 @@ function stripCodeBlocks(text) {
   if (fence) output.push(CODE_OMITTED_NOTE);
   return output
     .join("\n")
-    .replace(/(`{3,}|~{3,})[\s\S]*?(?:\1|$)/g, CODE_OMITTED_NOTE);
+    .replace(/(`{3,}|~{3,})[\s\S]*?(?:\1|$)/g, CODE_OMITTED_NOTE)
+    .replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/gi, CODE_OMITTED_NOTE);
 }
 
 // Applies links-only delivery to a tool result: every text item and link
