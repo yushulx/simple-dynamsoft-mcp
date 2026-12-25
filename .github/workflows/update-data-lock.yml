@@ -2,7 +2,9 @@ name: Update Data Lock
 
 on:
   schedule:
-    - cron: "0 8 * * *"
+    # GitHub cron has no "every 4 weeks" syntax; the 1st of each month runs
+    # roughly every 4 weeks (28-31 days).
+    - cron: "0 8 1 * *"
   workflow_dispatch:
 
 permissions:
@@ -145,7 +147,7 @@ jobs:
             commit_message="chore(data): refresh lock and bump version to v${{ steps.bump_version.outputs.new_version }}"
             labels="data-refresh,release:patch-data"
             body=$(cat <<EOF
-          Automated daily refresh:
+          Automated data refresh:
           - Fast-forward data submodules to configured branches
           ${updated_repos_block}
           - Update `data/metadata/data-manifest.json`
@@ -161,7 +163,7 @@ jobs:
             commit_message="chore(data): update data lock manifest"
             labels="data-refresh"
             body=$(cat <<EOF
-          Automated daily refresh:
+          Automated data refresh:
           - Fast-forward data submodules to configured branches
           ${updated_repos_block}
           - Update `data/metadata/data-manifest.json`
