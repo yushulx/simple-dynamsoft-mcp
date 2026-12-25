@@ -98,8 +98,8 @@
       "branch": "main",
       "owner": "dynamsoft-docs",
       "repo": "document-viewer-docs",
-      "commit": "ebadfea0aeb20ea71388a259b026d52216982584",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/document-viewer-docs/zip/ebadfea0aeb20ea71388a259b026d52216982584"
+      "commit": "1462a819a61b8ba598ce3b5cf489956350cfc244",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/document-viewer-docs/zip/1462a819a61b8ba598ce3b5cf489956350cfc244"
     },
     {
       "name": "data/documentation/mrz-scanner-docs-js",
@@ -118,8 +118,8 @@
       "branch": "master",
       "owner": "dynamsoft-docs",
       "repo": "web-twain-docs",
-      "commit": "a405c3d6da03c97f778832c652a6c9f368dd4c1f",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/web-twain-docs/zip/a405c3d6da03c97f778832c652a6c9f368dd4c1f"
+      "commit": "37346e2b0f55a81eb999ebfe2c8b6e9c4fbede95",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/web-twain-docs/zip/37346e2b0f55a81eb999ebfe2c8b6e9c4fbede95"
     },
     {
       "name": "data/samples/document-scanner-javascript-samples",
