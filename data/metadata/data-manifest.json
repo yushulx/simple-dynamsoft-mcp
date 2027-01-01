@@ -118,8 +118,8 @@
       "branch": "master",
       "owner": "dynamsoft-docs",
       "repo": "web-twain-docs",
-      "commit": "37346e2b0f55a81eb999ebfe2c8b6e9c4fbede95",
-      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/web-twain-docs/zip/37346e2b0f55a81eb999ebfe2c8b6e9c4fbede95"
+      "commit": "fa4d66746fd9830bcba32eabbf7e73299b4f35d5",
+      "archiveUrl": "https://codeload.github.com/dynamsoft-docs/web-twain-docs/zip/fa4d66746fd9830bcba32eabbf7e73299b4f35d5"
     },
     {
       "name": "data/samples/document-scanner-javascript-samples",
@@ -148,8 +148,8 @@
       "branch": "main",
       "owner": "Dynamsoft",
       "repo": "barcode-reader-javascript-samples",
-      "commit": "940fcd7a56d078294ae2e47eed33097594e4b02b",
-      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-javascript-samples/zip/940fcd7a56d078294ae2e47eed33097594e4b02b"
+      "commit": "d5dce14f094fe5fad08ab18c529ff872e511cc25",
+      "archiveUrl": "https://codeload.github.com/Dynamsoft/barcode-reader-javascript-samples/zip/d5dce14f094fe5fad08ab18c529ff872e511cc25"
     },
     {
       "name": "data/samples/dynamsoft-barcode-reader-c-cpp",
